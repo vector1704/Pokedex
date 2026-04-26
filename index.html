@@ -1,0 +1,849 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pokédex Champion">
+<meta name="theme-color" content="#080810">
+<title>Pokédex Champion</title>
+<link rel="icon" href="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--bg2:#0c0c1a;--bg3:#111125;--bg4:#16162e;--card:#10101f;--brd:#1a1a35;--brd2:#252545;--acc:#e63946;--acc2:#ff4d5a;--gold:#f7d02c;--grn:#4ade80;--red:#ef4444;--blu:#60a5fa;--txt:#d4d4e8;--tx2:#8888aa;--tx3:#555570}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font-family:'Outfit',sans-serif;min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.brand,.mono{font-family:'Rajdhani',sans-serif}.mono,code{font-family:'JetBrains Mono',monospace}
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0a0a18,#12122a,#0d0d1e);border-bottom:1px solid var(--brd);padding:8px 12px;position:sticky;top:0;z-index:50}
+.hdr-in{max-width:1200px;margin:0 auto}
+.hdr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:700;letter-spacing:2px;background:linear-gradient(135deg,var(--acc),#ff6b7a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.brand-s{font-size:8px;color:var(--gold);font-weight:700;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--gold);padding:1px 4px;border-radius:2px;margin-left:4px;white-space:nowrap}
+.sbox{flex:1;position:relative;min-width:120px;max-width:450px;margin-left:auto}
+.sbox input{width:100%;padding:8px 12px;background:var(--bg2);border:1px solid var(--brd);border-radius:5px;color:var(--txt);font-size:14px;outline:none;font-family:'Outfit';-webkit-appearance:none}
+.sbox input:focus{border-color:var(--acc)}
+.slist{position:absolute;top:100%;left:0;right:0;background:var(--bg3);border:1px solid var(--brd2);border-radius:0 0 5px 5px;max-height:200px;overflow-y:auto;display:none;z-index:60}
+.si{padding:10px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;color:var(--txt);-webkit-tap-highlight-color:rgba(230,57,70,0.2)}
+.si:hover,.si:active{background:var(--bg4)}
+.sbtn{padding:8px 14px;background:var(--acc);color:#fff;border:none;border-radius:5px;font-weight:700;cursor:pointer;font-size:13px;font-family:'Rajdhani';letter-spacing:1px;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.sbtn:hover,.sbtn:active{background:var(--acc2)}
+/* TOOL BUTTONS */
+.tools{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
+.tbtn{padding:5px 8px;border-radius:4px;border:1px solid var(--brd);cursor:pointer;font-size:10px;font-weight:600;background:var(--bg2);color:var(--tx2);font-family:'Outfit';transition:all .15s;-webkit-tap-highlight-color:transparent}
+.tbtn:hover,.tbtn:active{border-color:var(--brd2);color:var(--txt)}
+.tbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* MAIN */
+.cnt{max-width:1200px;margin:0 auto;padding:10px 12px}
+.crd{background:var(--card);border-radius:8px;padding:12px;border:1px solid var(--brd);margin-bottom:10px}
+.crd-t{font-family:'Rajdhani';color:var(--txt);font-size:14px;font-weight:700;letter-spacing:.5px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.tp{color:#fff;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;display:inline-block;font-family:'Rajdhani'}
+.tp.sm{padding:1px 5px;font-size:9px}
+.inp{padding:6px 8px;background:var(--bg);border:1px solid var(--brd);border-radius:4px;color:var(--txt);font-size:13px;outline:none;font-family:'JetBrains Mono';-webkit-appearance:none}
+.inp:focus{border-color:var(--acc)}
+.sel{padding:6px 8px;background:var(--bg);border:1px solid var(--brd);border-radius:4px;color:var(--txt);font-size:12px;outline:none;font-family:'Outfit';-webkit-appearance:none}
+.btn{padding:6px 14px;background:var(--acc);color:#fff;border:none;border-radius:4px;font-weight:600;cursor:pointer;font-size:11px;font-family:'Rajdhani';letter-spacing:.5px;-webkit-tap-highlight-color:transparent}
+.btn:hover,.btn:active{background:var(--acc2)}
+.btn2{padding:6px 12px;background:var(--bg3);color:var(--tx2);border:1px solid var(--brd);border-radius:4px;font-weight:600;cursor:pointer;font-size:11px;font-family:'Rajdhani';-webkit-tap-highlight-color:transparent}
+.btn2:hover,.btn2:active{background:var(--bg4);color:var(--txt)}
+table{width:100%;border-collapse:collapse}
+th{padding:6px 5px;text-align:left;font-size:9px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--brd);font-family:'Rajdhani';cursor:pointer}
+td{padding:5px 5px;font-size:11px;border-bottom:1px solid var(--brd);vertical-align:middle}
+tr.mr{cursor:pointer;transition:background .1s}tr.mr:hover,tr.mr:active{background:var(--bg3)!important}
+.g2{display:grid;grid-template-columns:220px 1fr;gap:12px}
+.g2c{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.spin{width:28px;height:28px;border:2px solid var(--brd);border-top-color:var(--acc);border-radius:50%;margin:10px auto;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sl{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:var(--bg);border-radius:3px;outline:none}
+.sl::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--acc);border-radius:50%;cursor:pointer}
+/* POKEDEX GRID */
+.dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:4px;max-height:70vh;overflow-y:auto;padding:4px;-webkit-overflow-scrolling:touch}
+.dex-i{cursor:pointer;text-align:center;padding:4px;border-radius:5px;background:var(--bg2);border:1px solid var(--brd);transition:all .15s;font-size:9px;color:var(--tx2);-webkit-tap-highlight-color:rgba(230,57,70,0.2)}
+.dex-i:hover,.dex-i:active{border-color:var(--brd2);background:var(--bg3)}
+.dex-i img{width:48px;height:48px;image-rendering:pixelated}
+.dex-i .n{text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* TABS */
+.stabs{display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap}
+.stab{padding:6px 12px;border-radius:4px;border:none;cursor:pointer;font-size:11px;font-weight:600;background:var(--bg2);color:var(--tx3);font-family:'Outfit';border:1px solid var(--brd);transition:all .15s;-webkit-tap-highlight-color:transparent}
+.stab:hover,.stab:active{color:var(--tx2)}
+.stab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ph-bar{margin-top:16px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.ph{font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:2px 8px;border-radius:2px;font-family:'Rajdhani';color:var(--acc);background:#e6394615;border:1px solid #e6394630}
+/* MOBILE RESPONSIVE */
+@media(max-width:768px){
+  .hdr{padding:6px 8px}
+  .hdr-top{gap:6px}
+  .brand{font-size:18px}
+  .brand-s{font-size:7px;padding:1px 3px;letter-spacing:1px}
+  .sbox{min-width:100px;max-width:none;order:3;flex-basis:100%}
+  .sbox input{font-size:16px;padding:10px 12px}
+  .sbtn{padding:10px 16px;font-size:14px;order:4}
+  .tools{gap:2px;margin-top:4px}
+  .tbtn{padding:6px 6px;font-size:9px}
+  .cnt{padding:8px 6px}
+  .crd{padding:10px;border-radius:6px}
+  .crd-t{font-size:13px}
+  .g2{grid-template-columns:1fr;gap:8px}
+  .g2c{grid-template-columns:1fr;gap:8px}
+  .g3{grid-template-columns:1fr 1fr;gap:4px}
+  .dex-grid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));max-height:65vh}
+  .dex-i img{width:40px;height:40px}
+  .dex-i{padding:3px;font-size:8px}
+  table{font-size:10px}
+  th{font-size:8px;padding:4px 3px}
+  td{padding:3px 3px;font-size:10px}
+  .stabs{gap:2px}
+  .stab{padding:6px 8px;font-size:10px}
+  .btn,.btn2{padding:8px 12px;font-size:12px}
+  .inp{font-size:14px;padding:8px}
+  .sel{font-size:13px;padding:8px}
+  .sl::-webkit-slider-thumb{width:20px;height:20px}
+}
+@media(max-width:400px){
+  .brand{font-size:16px}
+  .tbtn{padding:5px 4px;font-size:8px}
+  .dex-grid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+  .dex-i img{width:36px;height:36px}
+}
+</style>
+
+<div class="hdr"><div class="hdr-in">
+  <div class="hdr-top">
+    <span class="brand">POKÉDEX</span><span class="brand-s">CHAMPION</span>
+    <div class="sbox"><input id="si" placeholder="Buscar Pokémon..." autocomplete="off"><div class="slist" id="sg"></div></div>
+    <button class="sbtn" id="sb">BUSCAR</button>
+  </div>
+  <div class="tools" id="toolBar">
+    <button class="tbtn on" onclick="setView('dex')">Pokédex</button>
+    <button class="tbtn" onclick="setView('team')">Times</button>
+    <button class="tbtn" onclick="setView('typing')">Tipagem</button>
+    <button class="tbtn" onclick="setView('items')">Itens</button>
+    <button class="tbtn" onclick="setView('set')">Set Editor</button>
+    <button class="tbtn" onclick="setView('egggrp')">Egg Groups</button>
+    <button class="tbtn" onclick="setView('abilities')">Habilidades</button>
+    <button class="tbtn" onclick="setView('breeding')">Breeding</button>
+    <button class="tbtn" onclick="setView('formats')">Formatos</button>
+    <button class="tbtn" onclick="setView('games')">Jogos</button>
+    <button class="tbtn" onclick="setView('shiny')">Shiny Hunting</button>
+    <button class="tbtn" onclick="setView('nuzlocke')">Nuzlocke</button>
+  </div>
+</div></div>
+<div class="cnt" id="mc"></div>
+
+<script>
+// ─── CONSTANTS ─────────────────────────────────────────────
+const TC={normal:"#A8A77A",fire:"#EE8130",water:"#6390F0",electric:"#F7D02C",grass:"#7AC74C",ice:"#96D9D6",fighting:"#C22E28",poison:"#A33EA1",ground:"#E2BF65",flying:"#A98FF3",psychic:"#F95587",bug:"#A6B91A",rock:"#B6A136",ghost:"#735797",dragon:"#6F35FC",dark:"#705746",steel:"#B7B7CE",fairy:"#D685AD"};
+const TP={normal:"Normal",fire:"Fogo",water:"Água",electric:"Elétrico",grass:"Planta",ice:"Gelo",fighting:"Lutador",poison:"Veneno",ground:"Terrestre",flying:"Voador",psychic:"Psíquico",bug:"Inseto",rock:"Pedra",ghost:"Fantasma",dragon:"Dragão",dark:"Sombrio",steel:"Aço",fairy:"Fada"};
+const AT=Object.keys(TC);
+const SN={hp:"HP",attack:"Ataque",defense:"Defesa","special-attack":"Atq Esp","special-defense":"Def Esp",speed:"Velocidade"};
+const SK=["hp","attack","defense","special-attack","special-defense","speed"];
+const SC={hp:"#FF5555",attack:"#F08030",defense:"#F8D030","special-attack":"#6890F0","special-defense":"#78C850",speed:"#F85888"};
+const NATS=[{n:"Hardy",p:"Firme",u:null,d:null},{n:"Lonely",p:"Solitária",u:"attack",d:"defense"},{n:"Brave",p:"Brava",u:"attack",d:"speed"},{n:"Adamant",p:"Adamante",u:"attack",d:"special-attack"},{n:"Naughty",p:"Travessa",u:"attack",d:"special-defense"},{n:"Bold",p:"Ousada",u:"defense",d:"attack"},{n:"Docile",p:"Dócil",u:null,d:null},{n:"Relaxed",p:"Relaxada",u:"defense",d:"speed"},{n:"Impish",p:"Safada",u:"defense",d:"special-attack"},{n:"Lax",p:"Relaxe",u:"defense",d:"special-defense"},{n:"Timid",p:"Tímida",u:"speed",d:"attack"},{n:"Hasty",p:"Apressada",u:"speed",d:"defense"},{n:"Serious",p:"Séria",u:null,d:null},{n:"Jolly",p:"Alegre",u:"speed",d:"special-attack"},{n:"Naive",p:"Ingênua",u:"speed",d:"special-defense"},{n:"Modest",p:"Modesta",u:"special-attack",d:"attack"},{n:"Mild",p:"Branda",u:"special-attack",d:"defense"},{n:"Quiet",p:"Quieta",u:"special-attack",d:"speed"},{n:"Bashful",p:"Tímida",u:null,d:null},{n:"Rash",p:"Impetuosa",u:"special-attack",d:"special-defense"},{n:"Calm",p:"Calma",u:"special-defense",d:"attack"},{n:"Gentle",p:"Gentil",u:"special-defense",d:"defense"},{n:"Sassy",p:"Atrevida",u:"special-defense",d:"speed"},{n:"Careful",p:"Cuidadosa",u:"special-defense",d:"special-attack"},{n:"Quirky",p:"Peculiar",u:null,d:null}];
+const GEN_RANGES=[[1,151],[152,251],[252,386],[387,493],[494,649],[650,721],[722,809],[810,905],[906,1025]];
+const EGG_G=["monster","humanlike","water1","water2","water3","bug","mineral","flying","amorphous","fairy","grass","undiscovered","dragon","ditto","field"];
+const EGG_PT={monster:"Monstro",humanlike:"Humanoide",water1:"Água 1",water2:"Água 2",water3:"Água 3",bug:"Inseto",mineral:"Mineral",flying:"Voador",amorphous:"Amorfo",fairy:"Fada",grass:"Planta",undiscovered:"Não Descoberto",dragon:"Dragão",ditto:"Ditto",field:"Terrestre"};
+
+// Type chart
+const EF={};AT.forEach(t=>{EF[t]={};AT.forEach(d=>{EF[t][d]=1})});
+function _s(a,d){EF[a][d]=2}function _n(a,d){EF[a][d]=.5}function _i(a,d){EF[a][d]=0}
+_n("normal","rock");_n("normal","steel");_i("normal","ghost");_s("fire","grass");_s("fire","ice");_s("fire","bug");_s("fire","steel");_n("fire","fire");_n("fire","water");_n("fire","rock");_n("fire","dragon");_s("water","fire");_s("water","ground");_s("water","rock");_n("water","water");_n("water","grass");_n("water","dragon");_s("electric","water");_s("electric","flying");_n("electric","electric");_n("electric","grass");_n("electric","dragon");_i("electric","ground");_s("grass","water");_s("grass","ground");_s("grass","rock");_n("grass","fire");_n("grass","grass");_n("grass","poison");_n("grass","flying");_n("grass","bug");_n("grass","dragon");_n("grass","steel");_s("ice","grass");_s("ice","ground");_s("ice","flying");_s("ice","dragon");_n("ice","fire");_n("ice","water");_n("ice","ice");_n("ice","steel");_s("fighting","normal");_s("fighting","ice");_s("fighting","rock");_s("fighting","dark");_s("fighting","steel");_n("fighting","poison");_n("fighting","flying");_n("fighting","psychic");_n("fighting","bug");_n("fighting","fairy");_i("fighting","ghost");_s("poison","grass");_s("poison","fairy");_n("poison","poison");_n("poison","ground");_n("poison","rock");_n("poison","ghost");_i("poison","steel");_s("ground","fire");_s("ground","electric");_s("ground","poison");_s("ground","rock");_s("ground","steel");_n("ground","grass");_n("ground","bug");_i("ground","flying");_s("flying","grass");_s("flying","fighting");_s("flying","bug");_n("flying","electric");_n("flying","rock");_n("flying","steel");_s("psychic","fighting");_s("psychic","poison");_n("psychic","psychic");_n("psychic","steel");_i("psychic","dark");_s("bug","grass");_s("bug","psychic");_s("bug","dark");_n("bug","fire");_n("bug","fighting");_n("bug","poison");_n("bug","flying");_n("bug","ghost");_n("bug","steel");_n("bug","fairy");_s("rock","fire");_s("rock","ice");_s("rock","flying");_s("rock","bug");_n("rock","fighting");_n("rock","ground");_n("rock","steel");_s("ghost","psychic");_s("ghost","ghost");_n("ghost","dark");_i("ghost","normal");_s("dragon","dragon");_n("dragon","steel");_i("dragon","fairy");_s("dark","psychic");_s("dark","ghost");_n("dark","fighting");_n("dark","dark");_n("dark","fairy");_s("steel","ice");_s("steel","rock");_s("steel","fairy");_n("steel","fire");_n("steel","water");_n("steel","electric");_n("steel","steel");_s("fairy","fighting");_s("fairy","dragon");_s("fairy","dark");_n("fairy","fire");_n("fairy","poison");_n("fairy","steel");
+
+// ─── FETCH ─────────────────────────────────────────────────
+const PX=[u=>u,u=>"https://corsproxy.io/?"+encodeURIComponent(u),u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)];
+let bp=0;const _mc={};
+async function fj(u){const o=[bp,...PX.map((_,i)=>i).filter(i=>i!==bp)];for(const p of o){try{const r=await fetch(PX[p](u));if(!r.ok)continue;const d=await r.json();bp=p;return d}catch{}}throw new Error("Conexão falhou")}
+async function fm(u){if(_mc[u])return _mc[u];const d=await fj(u);_mc[u]=d;return d}
+
+// ─── HELPERS ───────────────────────────────────────────────
+const pad=n=>String(n).padStart(4,"0");
+function tp(t,sm){return`<span class="tp${sm?' sm':''}" style="background:${TC[t]||'#888'}">${TP[t]||t}</span>`}
+function calcStat(b,iv,ev,lv,nm,hp){if(hp){if(b===1)return 1;return Math.floor(((2*b+iv+Math.floor(ev/4))*lv)/100)+lv+10}return Math.floor((Math.floor(((2*b+iv+Math.floor(ev/4))*lv)/100)+5)*nm)}
+function natM(nat,sk){if(!nat||!nat.u)return 1;return nat.u===sk?1.1:nat.d===sk?.9:1}
+function rDef(types){const ch={};AT.forEach(a=>{let m=1;types.forEach(d=>{m*=EF[a][d]});ch[a]=m});const gr={"4×":[],"2×":[],"0.5×":[],"0.25×":[],"0×":[]};AT.forEach(t=>{const m=ch[t];if(m===4)gr["4×"].push(t);else if(m===2)gr["2×"].push(t);else if(m===.5)gr["0.5×"].push(t);else if(m===.25)gr["0.25×"].push(t);else if(m===0)gr["0×"].push(t)});const cl={"4×":"#ff4444","2×":"#ff8844","0.5×":"#44bb44","0.25×":"#22aa88","0×":"#6666cc"};let h="";for(const[l,ls]of Object.entries(gr)){if(!ls.length)continue;h+=`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;flex-wrap:wrap"><span class="mono" style="width:36px;font-size:11px;font-weight:700;color:${cl[l]};text-align:right">${l}</span><div style="display:flex;gap:2px;flex-wrap:wrap">${ls.map(t=>tp(t,true)).join("")}</div></div>`}return h}
+
+function clm(p){const g={levelup:[],tm:[],egg:[],tutor:[]};const s={levelup:new Set(),tm:new Set(),egg:new Set(),tutor:new Set()};for(const m of p.moves){for(const v of m.version_group_details){const mt=v.move_learn_method.name;let c=mt==="level-up"?"levelup":mt==="machine"?"tm":mt==="egg"?"egg":mt==="tutor"?"tutor":null;if(c&&!s[c].has(m.move.name)){s[c].add(m.move.name);g[c].push({name:m.move.name,url:m.move.url,level:c==="levelup"?v.level_learned_at:null})}}}g.levelup.sort((a,b)=>(a.level||0)-(b.level||0));return g}
+function gmn(d){return(d.names?.find(n=>n.language.name==="pt-br")||d.names?.find(n=>n.language.name==="pt"))?.name||d.name.replace(/-/g," ")}
+function gmf(d){const e=d.flavor_text_entries||[];const p=e.filter(x=>x.language.name==="en");return p.length?p[p.length-1].flavor_text.replace(/\n|\f/g," "):""}
+function pe(det){if(!det||!det.length)return"?";const d=det[0];const p=[{"level-up":"Nível",trade:"Troca","use-item":"Item",other:"Outro"}[d.trigger?.name]||d.trigger?.name||"?"];if(d.min_level)p.push("Lv."+d.min_level);if(d.item)p.push(d.item.name.replace(/-/g," "));if(d.min_happiness)p.push("felicidade");if(d.time_of_day)p.push(d.time_of_day==="day"?"dia":"noite");return p.join(" · ")}
+function fe(c){const r=[];function w(n,s){const id=Number(n.species.url.split("/").filter(Boolean).pop());r.push({name:n.species.name,id,stage:s,method:pe(n.evolution_details)});n.evolves_to.forEach(e=>w(e,s+1))}w(c,1);return r}
+
+// ─── STATE ─────────────────────────────────────────────────
+let allP=[],view="dex",cP=null,cS=null,cAb=[],cEg=[],cEvo=[],cForms=[],isSh=false;
+let mGrp={},mDet={},aMT="levelup",mSrch="",mTF="all",mCF="all",exM=null;
+let dexGen="all",dexType="all",dexFilter="all",dexSearch="";
+// Calc
+let scLv=50,scNat="Adamant",scIv={},scEv={};SK.forEach(k=>{scIv[k]=31;scEv[k]=0});
+// Dmg
+let dc={atkN:"",defN:"",atkLv:50,defLv:50,atkNat:"Adamant",defNat:"Bold",moveN:"",movePow:80,moveT:"normal",moveCat:"physical",atkEv:{},defEv:{},atkIv:{},defIv:{},atkB:{},defB:{},weather:"none",terrain:"none",stab:true,crit:false,burn:false,screens:false,item:"none",atkBoost:0,defBoost:0,result:null};
+SK.forEach(k=>{dc.atkEv[k]=0;dc.defEv[k]=0;dc.atkIv[k]=31;dc.defIv[k]=31;dc.atkB[k]=100;dc.defB[k]=100});
+// Team (20 slots)
+let teams=Array(20).fill(null).map(()=>({name:"Time "+(Math.random()*1000|0),slots:Array(6).fill(null)}));
+let activeTeam=0,teamImport="";
+// Egg/Ability/Items
+let egGrp="",egRes=null,egLoad=false;const egCache={};
+let abSearch="",abRes=null,abLoad=false;const abCache={};
+let itSrch="",itRes=[],itLoad=false,itDet=null,allItems=[];
+// Typing
+let tt1="fire",tt2="",ttR=null,ttL=false;const ttC={};
+// Set editor
+let setE={item:"",ability:"",nature:"Adamant",evs:{},ivs:{},moves:["","","",""],tera:""};SK.forEach(k=>{setE.evs[k]=0;setE.ivs[k]=31});
+
+// ─── INIT ──────────────────────────────────────────────────
+(async()=>{try{const d=await fj("https://pokeapi.co/api/v2/pokemon?limit=1025");allP=d.results.map((p,i)=>({name:p.name,id:i+1}));R()}catch(e){console.error("Init failed:",e);document.getElementById("mc").innerHTML=`<div style="text-align:center;padding:40px;color:var(--red)">Erro ao carregar lista: ${e.message}. Recarregue a página.</div>`}})();
+
+// ─── SEARCH ────────────────────────────────────────────────
+const si=document.getElementById("si"),sb=document.getElementById("sb"),sg=document.getElementById("sg");
+let searchTimer=null;
+si.addEventListener("input",()=>{
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{
+    const q=si.value.toLowerCase();
+    if(q.length<2){sg.style.display="none";return}
+    const f=allP.filter(p=>p.name.includes(q)||String(p.id)===q||String(p.id).startsWith(q)).slice(0,10);
+    if(!f.length){sg.style.display="none";return}
+    sg.innerHTML=f.map(s=>`<div class="si" data-n="${s.name}"><span style="text-transform:capitalize">${s.name.replace(/-/g," ")}</span><span style="color:var(--tx3);font-family:monospace;font-size:9px">#${pad(s.id)}</span></div>`).join("");
+    sg.style.display="block";
+    sg.querySelectorAll(".si").forEach(el=>el.addEventListener("mousedown",ev=>{
+      ev.preventDefault();
+      si.value=el.dataset.n;
+      sg.style.display="none";
+      loadPkm(el.dataset.n);
+    }));
+  },200);
+});
+si.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sg.style.display="none";clearTimeout(searchTimer);if(si.value.trim())loadPkm(si.value.trim())}});
+sb.addEventListener("click",()=>{sg.style.display="none";clearTimeout(searchTimer);if(si.value.trim())loadPkm(si.value.trim())});
+document.addEventListener("click",e=>{if(!sg.contains(e.target)&&e.target!==si)sg.style.display="none"});
+
+// ─── LOAD POKEMON ──────────────────────────────────────────
+async function loadPkm(x){
+  const inp=String(x).toLowerCase().trim();if(!inp)return;
+  view="pokemon";R();document.getElementById("mc").innerHTML=`<div style="text-align:center;padding:40px"><div class="spin"></div></div>`;
+  isSh=false;aMT="info";mDet={};mSrch="";mTF="all";mCF="all";exM=null;SK.forEach(k=>{scIv[k]=31;scEv[k]=0});
+  try{
+    cP=await fj("https://pokeapi.co/api/v2/pokemon/"+inp);cS=await fj(cP.species.url);
+    cAb=await Promise.all(cP.abilities.map(async a=>{try{const d=await fj(a.ability.url);const pt=(d.names?.find(n=>n.language.name==="pt-br")||d.names?.find(n=>n.language.name==="pt"))?.name||a.ability.name;const ef=d.effect_entries?.find(e=>e.language.name==="en");return{pt,ef:ef?ef.short_effect:"",hid:a.is_hidden,orig:a.ability.name}}catch{return{pt:a.ability.name,ef:"",hid:a.is_hidden,orig:a.ability.name}}}));
+    cEg=await Promise.all(cS.egg_groups.map(async eg=>{try{const d=await fj(eg.url);return(d.names?.find(n=>n.language.name==="pt-br")||d.names?.find(n=>n.language.name==="pt"))?.name||d.name}catch{return eg.name}}));
+    cEvo=[];if(cS.evolution_chain?.url){try{const ed=await fj(cS.evolution_chain.url);cEvo=fe(ed.chain)}catch{}}
+    cForms=cS.varieties?.length>1?cS.varieties.map(v=>({name:v.pokemon.name,id:Number(v.pokemon.url.split("/").filter(Boolean).pop()),form:v.is_default?"":v.pokemon.name.replace(cS.name+"-",""),def:v.is_default})):[];
+    mGrp=clm(cP);cP.stats.forEach((st,i)=>{dc.atkB[SK[i]]=st.base_stat});dc.atkN=cP.name;
+    R();lmt();
+  }catch(e){document.getElementById("mc").innerHTML=`<div style="text-align:center;padding:40px;color:var(--red)">${e.message?.includes("404")?"Pokémon não encontrado.":"Erro: "+e.message}</div>`}}
+
+// ─── RENDER ROUTER ─────────────────────────────────────────
+function R(){
+  // Update tool buttons
+  document.querySelectorAll(".tbtn").forEach(b=>{b.classList.remove("on")});
+  const map={dex:0,team:1,typing:2,items:3,set:4,egggrp:5,abilities:6,breeding:7,formats:8,games:9,shiny:10,nuzlocke:11};
+  if(map[view]!==undefined)document.querySelectorAll(".tbtn")[map[view]]?.classList.add("on");
+
+  let h="";
+  if(view==="dex")h=rDex();
+  else if(view==="pokemon"&&cP)h=rPokemon();
+  else if(view==="team")h=rTeam();
+  else if(view==="typing")h=rTyping();
+  else if(view==="items")h=rItemsView();
+  else if(view==="set")h=rSet();
+  else if(view==="egggrp")h=rEggGrp();
+  else if(view==="abilities")h=rAbilities();
+  else if(view==="breeding")h=rBreeding();
+  else if(view==="formats")h=rFormats();
+  else if(view==="shiny")h=rShiny();
+  else if(view==="games")h=rGames();
+  else if(view==="nuzlocke")h=rNuzlocke();
+  else h=`<div style="text-align:center;padding:60px;color:var(--tx3)"><div style="font-size:36px;margin-bottom:8px">⚔</div><div style="font-size:13px;font-family:Rajdhani;letter-spacing:2px">BUSQUE UM POKÉMON</div></div>`;
+  document.getElementById("mc").innerHTML=h;
+}
+
+// ─── POKÉDEX VIEW ──────────────────────────────────────────
+function rDex(){
+  let filtered=allP.slice();
+  if(dexGen!=="all"){const[lo,hi]=GEN_RANGES[+dexGen];filtered=filtered.filter(p=>p.id>=lo&&p.id<=hi)}
+  if(dexSearch){const q=dexSearch.toLowerCase();filtered=filtered.filter(p=>p.name.includes(q)||String(p.id)===q)}
+  let h=`<div class="crd"><div class="crd-t">Pokédex Nacional<span style="font-size:10px;color:var(--tx2);font-weight:400">${filtered.length} Pokémon</span></div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+    <input class="inp" placeholder="Filtrar por nome..." value="${dexSearch}" oninput="dexSearch=this.value;R()" style="width:150px;font-family:Outfit">
+    <select class="sel" onchange="dexGen=this.value;R()"><option value="all" ${dexGen==="all"?"selected":""}>Todas Gerações</option>${GEN_RANGES.map((_,i)=>`<option value="${i}" ${dexGen===String(i)?"selected":""}>Gen ${i+1}</option>`).join("")}</select>
+  </div>
+  <div class="dex-grid">${filtered.map(p=>`<div class="dex-i" onclick="loadPkm(${p.id})"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png" onerror="this.style.display='none'" loading="lazy"><div class="n">${p.name.replace(/-/g," ")}</div><div style="color:var(--tx3);font-size:8px">#${pad(p.id)}</div></div>`).join("")}</div></div>`;
+  return h;
+}
+
+// ─── POKEMON DETAIL ────────────────────────────────────────
+function rPokemon(){
+  const p=cP,s=cS,types=p.types.map(t=>t.type.name);
+  const ptN=(s.names?.find(n=>n.language.name==="pt-br")||s.names?.find(n=>n.language.name==="pt"))?.name;
+  const genus=(s.genera?.find(g=>g.language.name==="pt-br")||s.genera?.find(g=>g.language.name==="pt"))?.genus;
+  const bst=p.stats.reduce((a,st)=>a+st.base_stat,0);
+  const spr=isSh?(p.sprites.other?.["official-artwork"]?.front_shiny||p.sprites.front_shiny):(p.sprites.other?.["official-artwork"]?.front_default||p.sprites.front_default);
+  let h=`<button class="btn2" onclick="view='dex';R()" style="margin-bottom:10px">← Voltar à Pokédex</button>`;
+  // Tabs
+  h+=`<div class="stabs"><button class="stab ${aMT==='info'?'on':''}" onclick="aMT='info';R()">Info</button><button class="stab ${aMT==='levelup'||aMT==='tm'||aMT==='egg'||aMT==='tutor'?'on':''}" onclick="aMT='levelup';R()">Moves</button><button class="stab ${aMT==='stats'?'on':''}" onclick="aMT='stats';R()">Stats</button></div>`;
+
+  if(aMT==="info"||aMT==="stats"){aMT="info"} // default
+
+  if(aMT==="info"){
+    h+=`<div class="g2"><div class="crd" style="text-align:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="mono" style="color:var(--tx3);font-size:12px">#${pad(p.id)}</span><button class="${isSh?'btn':'btn2'}" onclick="isSh=!isSh;R()" style="font-size:9px">✦ ${isSh?'SHINY':'NORMAL'}</button></div>
+      ${spr?`<img src="${spr}" style="width:100%;max-width:180px">`:''}
+      <div style="font-family:Rajdhani;font-size:20px;font-weight:700;text-transform:capitalize;margin-top:4px">${ptN||p.name.replace(/-/g," ")}</div>
+      ${ptN?`<div style="font-size:10px;color:var(--tx3);text-transform:capitalize">${p.name.replace(/-/g," ")}</div>`:''}
+      ${genus?`<div style="font-size:9px;color:var(--tx3)">${genus}</div>`:''}
+      <div style="display:flex;gap:4px;justify-content:center;margin-top:6px">${types.map(t=>tp(t)).join("")}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:8px;font-size:9px"><div><div style="color:var(--tx3);text-transform:uppercase;font-size:8px;letter-spacing:1px">Alt</div><div style="font-weight:600">${(p.height/10).toFixed(1)}m</div></div><div><div style="color:var(--tx3);text-transform:uppercase;font-size:8px;letter-spacing:1px">Peso</div><div style="font-weight:600">${(p.weight/10).toFixed(1)}kg</div></div><div><div style="color:var(--tx3);text-transform:uppercase;font-size:8px;letter-spacing:1px">Gen</div><div style="font-weight:600">${{"generation-i":1,"generation-ii":2,"generation-iii":3,"generation-iv":4,"generation-v":5,"generation-vi":6,"generation-vii":7,"generation-viii":8,"generation-ix":9}[s.generation.url.split("/").filter(Boolean).pop()]||"?"}</div></div></div>
+    </div><div style="display:flex;flex-direction:column;gap:8px">
+      <div class="crd"><div class="crd-t"><span>Base Stats</span><span class="mono" style="font-size:13px;color:${bst>=600?'var(--gold)':bst>=500?'var(--grn)':'var(--txt)'}">BST ${bst}</span></div>
+      ${p.stats.map(st=>{const pc=Math.min(st.base_stat/255*100,100);const c=SC[st.stat.name];return`<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px"><span style="width:60px;font-size:10px;color:var(--tx2);text-align:right;font-weight:600">${SN[st.stat.name]}</span><span class="mono" style="width:28px;font-size:12px;text-align:right;font-weight:700">${st.base_stat}</span><div style="flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden"><div style="width:${pc}%;height:100%;background:${c};border-radius:3px"></div></div></div>`}).join("")}</div>
+      <div class="crd"><div class="crd-t">Abilities</div>${cAb.map(a=>`<div style="margin-bottom:4px;padding:4px 6px;border-radius:4px;background:${a.hid?'#1a1030':'var(--bg2)'};border:1px solid ${a.hid?'#5533aa30':'var(--brd)'}"><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;font-weight:600;text-transform:capitalize">${a.pt.replace(/-/g," ")}</span>${a.hid?'<span style="font-size:7px;background:#5533aa;color:#ddf;padding:0 3px;border-radius:2px;font-weight:700">HA</span>':''}</div><div style="font-size:9px;color:var(--tx3);margin-top:1px">${a.ef||a.orig}</div></div>`).join("")}</div>
+    </div></div>`;
+    // Bottom row
+    h+=`<div class="g2c"><div class="crd"><div class="crd-t">Efetividade Defensiva</div>${rDef(types)}</div>
+    <div class="crd"><div class="crd-t">Egg Groups</div><div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px">${cEg.map(e=>`<span style="background:var(--bg3);padding:2px 8px;border-radius:3px;font-size:10px;color:var(--tx2);font-weight:600;border:1px solid var(--brd)">${e}</span>`).join("")}${s.is_legendary?'<span style="background:#33331a;padding:2px 6px;border-radius:3px;font-size:9px;color:var(--gold);font-weight:600;border:1px solid #44420a">Lendário</span>':''}${s.is_mythical?'<span style="background:#2a1a33;padding:2px 6px;border-radius:3px;font-size:9px;color:#d8f;font-weight:600;border:1px solid #424">Mítico</span>':''}</div></div></div>`;
+    // Evo + Forms
+    if(cEvo.length>0){h+=`<div class="crd"><div class="crd-t">Cadeia Evolutiva</div><div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">`;cEvo.forEach((e,i)=>{if(i>0)h+=`<div style="text-align:center;color:var(--tx3);font-size:9px;max-width:80px"><div style="font-size:12px">→</div><div>${e.method}</div></div>`;h+=`<div onclick="loadPkm(${e.id})" style="cursor:pointer;text-align:center;padding:4px;border-radius:5px;background:${e.id===p.id?'var(--bg4)':'transparent'};border:1px solid ${e.id===p.id?'var(--blu)':'transparent'}"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${e.id}.png" style="width:48px;height:48px;image-rendering:pixelated" onerror="this.style.display='none'"><div style="font-size:9px;color:var(--tx2);text-transform:capitalize">${e.name.replace(/-/g," ")}</div></div>`});h+=`</div></div>`}
+    if(cForms.length>1){h+=`<div class="crd"><div class="crd-t">Formas</div><div style="display:flex;flex-wrap:wrap;gap:4px">${cForms.map(f=>{const isMg=f.form?.includes("mega");const isGm=f.form?.includes("gmax");const tc=isMg?"#d685ad":isGm?"var(--acc)":"var(--tx3)";const tl=isMg?"MEGA":isGm?"GMAX":f.form?"FORMA":"BASE";return`<div onclick="loadPkm('${f.name}')" style="cursor:pointer;text-align:center;padding:4px;border-radius:5px;background:${f.name===p.name?'var(--bg4)':'var(--bg2)'};border:1px solid ${f.name===p.name?'var(--blu)':'var(--brd)'}"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${f.id}.png" style="width:40px;height:40px;image-rendering:pixelated" onerror="this.style.display='none'"><div style="font-size:7px;color:${tc};font-weight:700">${tl}</div><div style="font-size:8px;color:var(--tx2);text-transform:capitalize">${(f.form||"base").replace(/-/g," ")}</div></div>`}).join("")}</div></div>`}
+    // Stat Calc removed - use separate tool
+  } else {
+    // Moves
+    h+=rMoves();
+  }
+  return h;
+}
+
+// ─── BREEDING GUIDE ────────────────────────────────────────
+function rBreeding(){
+  return`<div class="crd"><div class="crd-t">Guia de Breeding — 6 IVs Perfeitos + Nature</div>
+  <div style="font-size:11px;color:var(--tx2);line-height:1.8">
+
+  <div class="crd" style="border-color:var(--gold)33"><div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:6px">📋 Itens Essenciais</div>
+  <b>Destiny Knot:</b> Passa 5 dos 12 IVs dos pais (em vez de 3). <span style="color:var(--acc)">OBRIGATÓRIO.</span><br>
+  <b>Everstone:</b> Passa a Nature do pai/mãe que estiver segurando. <span style="color:var(--acc)">OBRIGATÓRIO.</span><br>
+  <b>Power Items:</b> Power Bracer (Atk), Power Belt (Def), Power Lens (SpA), Power Band (SpD), Power Anklet (Spe), Power Weight (HP) — garante que o IV daquele stat específico seja passado do portador.<br>
+  <b>Ditto 6IV:</b> Um Ditto com 31 em todos os IVs é o melhor parceiro de breeding. Procure em Max Raid Battles (SwSh) ou Tera Raids (SV).</div>
+
+  <div class="crd" style="border-color:var(--grn)33"><div style="font-size:13px;font-weight:700;color:var(--grn);margin-bottom:6px">🥚 Passo a Passo — De 0 a 6IV</div>
+  <div style="background:var(--bg);padding:8px;border-radius:6px;margin-bottom:6px;border-left:3px solid var(--acc)">
+  <b style="color:var(--acc)">Passo 1:</b> Consiga um Ditto com o máximo de IVs que puder (idealmente 4-6 IVs). Coloque <b>Destiny Knot</b> no Ditto.</div>
+
+  <div style="background:var(--bg);padding:8px;border-radius:6px;margin-bottom:6px;border-left:3px solid #f97316">
+  <b style="color:#f97316">Passo 2:</b> Pegue o Pokémon que quer breedar. Se já tiver a Nature certa, dê <b>Everstone</b> para ele. Se não, dê Everstone para um Ditto/pai com a Nature desejada.</div>
+
+  <div style="background:var(--bg);padding:8px;border-radius:6px;margin-bottom:6px;border-left:3px solid var(--gold)">
+  <b style="color:var(--gold)">Passo 3:</b> Deixe no Day Care / Nursery. Choque ovos até conseguir um filhote com <b>mais IVs perfeitos</b> que o pai original.</div>
+
+  <div style="background:var(--bg);padding:8px;border-radius:6px;margin-bottom:6px;border-left:3px solid var(--grn)">
+  <b style="color:var(--grn)">Passo 4:</b> <b>Substitua o pai pelo filhote melhor</b>. Mantenha Destiny Knot no Ditto e Everstone no novo filhote (se tiver a Nature certa). Repita.</div>
+
+  <div style="background:var(--bg);padding:8px;border-radius:6px;margin-bottom:6px;border-left:3px solid var(--blu)">
+  <b style="color:var(--blu)">Passo 5:</b> Continue substituindo até chegar em <b>5IV perfeito</b> (o sexto IV geralmente é o stat que não importa — ex: se é Physical sweeper, SpA pode ser qualquer valor).</div>
+
+  <div style="background:var(--bg);padding:8px;border-radius:6px;border-left:3px solid #d685ad">
+  <b style="color:#d685ad">Passo 6 (6IV):</b> Para 6IV perfeito, você precisa de sorte. Com Ditto 6IV + Destiny Knot, o 6º IV tem 1/32 chance de ser 31. Continue breedando.</div>
+  </div>
+
+  <div class="crd"><div style="font-size:13px;font-weight:700;color:var(--blu);margin-bottom:6px">🎯 Prioridade de IVs por Role</div>
+  <b>Physical Sweeper:</b> Atk, Spe, HP prioritários. SpA pode ser 0 (reduz dano de Foul Play/Confusion).<br>
+  <b>Special Sweeper:</b> SpA, Spe, HP prioritários. Atk pode ser 0.<br>
+  <b>Physical Wall:</b> HP, Def prioritários. Spe pode ser baixo (Trick Room).<br>
+  <b>Special Wall:</b> HP, SpD prioritários.<br>
+  <b>Mixed Attacker:</b> Precisa de todos exceto talvez Def ou SpD.<br>
+  <b>Trick Room:</b> Spe deve ser <b>0 IV</b> + Nature que reduz Spe (Brave/Quiet).</div>
+
+  <div class="crd"><div style="font-size:13px;font-weight:700;color:#d685ad;margin-bottom:6px">🧬 Hidden Ability (HA)</div>
+  A mãe tem 60% de chance de passar a HA. Ditto + macho com HA <b>NÃO</b> passa HA (exceto se breedar com Ditto, aí tem 60% independente do gênero). Sempre comece breedando a HA primeiro, depois otimize IVs.</div>
+
+  <div class="crd"><div style="font-size:13px;font-weight:700;color:var(--acc);margin-bottom:6px">⚡ Dicas Rápidas</div>
+  • Flame Body / Magma Armor no party reduz ciclos de ovo pela metade.<br>
+  • Em SV, use Picnic + Sandwich com Egg Power para spawnar ovos rápido.<br>
+  • Em SwSh, pedale na Wild Area em círculos na ponte.<br>
+  • Oval Charm aumenta chance de gerar ovos.<br>
+  • Egg Moves podem ser passados entre mesma espécie (Gen 8+) deixando juntos no Day Care com slot de move vazio.</div>
+  </div></div>`}
+
+// ─── GAMES GUIDE ───────────────────────────────────────────
+let gamesTab="frlg";
+const GAMES_DATA={
+  frlg:{name:"FireRed/LeafGreen",gen:3,region:"Kanto",gyms:[
+    {leader:"Brock",type:"Rock",city:"Pewter",badge:"Boulder",lvCap:14,pokemon:["Geodude 12","Onix 14"],tips:"Water/Grass starter. Butterfree Confusion."},
+    {leader:"Misty",type:"Water",city:"Cerulean",badge:"Cascade",lvCap:21,pokemon:["Staryu 18","Starmie 21"],tips:"Grass/Electric. Oddish ou Pikachu."},
+    {leader:"Lt. Surge",type:"Electric",city:"Vermilion",badge:"Thunder",lvCap:24,pokemon:["Voltorb 21","Pikachu 18","Raichu 24"],tips:"Diglett/Dugtrio da cave."},
+    {leader:"Erika",type:"Grass",city:"Celadon",badge:"Rainbow",lvCap:29,pokemon:["Victreebel 29","Tangela 24","Vileplume 29"],tips:"Fire/Flying."},
+    {leader:"Koga",type:"Poison",city:"Fuchsia",badge:"Soul",lvCap:43,pokemon:["Koffing 37","Muk 39","Weezing 43"],tips:"Psychic/Ground."},
+    {leader:"Sabrina",type:"Psychic",city:"Saffron",badge:"Marsh",lvCap:43,pokemon:["Kadabra 38","Mr. Mime 37","Alakazam 43"],tips:"Bug/Dark. Snorlax tank."},
+    {leader:"Blaine",type:"Fire",city:"Cinnabar",badge:"Volcano",lvCap:47,pokemon:["Growlithe 42","Rapidash 42","Arcanine 47"],tips:"Water/Ground. Surf."},
+    {leader:"Giovanni",type:"Ground",city:"Viridian",badge:"Earth",lvCap:50,pokemon:["Rhyhorn 45","Nidoqueen 44","Nidoking 45","Rhydon 50"],tips:"Water/Grass/Ice."},
+    {leader:"E4 Lorelei",type:"Ice",city:"Elite Four",badge:"—",lvCap:56,pokemon:["Dewgong 52","Cloyster 51","Slowbro 52","Jynx 54","Lapras 56"],tips:"Electric/Fighting/Rock."},
+    {leader:"E4 Bruno",type:"Fighting",city:"Elite Four",badge:"—",lvCap:58,pokemon:["Onix 51","Hitmonchan 53","Hitmonlee 53","Onix 54","Machamp 58"],tips:"Psychic/Flying/Water."},
+    {leader:"E4 Agatha",type:"Ghost",city:"Elite Four",badge:"—",lvCap:60,pokemon:["Gengar 54","Golbat 54","Haunter 53","Arbok 56","Gengar 60"],tips:"Psychic/Ground. Cuidado Hypnosis."},
+    {leader:"E4 Lance",type:"Dragon",city:"Elite Four",badge:"—",lvCap:62,pokemon:["Gyarados 56","Dragonair 54","Dragonair 54","Aerodactyl 58","Dragonite 62"],tips:"Ice Beam destroi. Electric para Gyarados."},
+    {leader:"Champion Blue",type:"Mixed",city:"Champion",badge:"★",lvCap:65,pokemon:["Pidgeot 59","Alakazam 57","Rhydon 59","Gyarados 61","Arcanine 63","Venusaur/Charizard/Blastoise 65"],tips:"Time variado. Leve cobertura ampla."}
+  ],routes:["Route 1","Route 2","Viridian Forest","Route 3","Mt. Moon","Route 4","Route 24","Route 25","Route 5","Route 6","Route 7","Route 8","Route 9","Route 10","Rock Tunnel","Route 11","Route 12","Route 13-15","Route 16-18","Safari Zone","Route 19-20","Seafoam Islands","Route 21-23","Victory Road","Cerulean Cave","Pokemon Tower","Power Plant","Pokemon Mansion"]},
+  hgss:{name:"HeartGold/SoulSilver",gen:4,region:"Johto+Kanto",gyms:[
+    {leader:"Falkner",type:"Flying",city:"Violet",badge:"Zephyr",lvCap:13,pokemon:["Pidgey 9","Pidgeotto 13"],tips:"Rock/Electric."},
+    {leader:"Bugsy",type:"Bug",city:"Azalea",badge:"Hive",lvCap:17,pokemon:["Metapod 15","Kakuna 15","Scyther 17"],tips:"Fire/Rock/Flying. Cuidado U-Turn."},
+    {leader:"Whitney",type:"Normal",city:"Goldenrod",badge:"Plain",lvCap:20,pokemon:["Clefairy 17","Miltank 20"],tips:"Fighting. Geodude ♀ ignora Attract."},
+    {leader:"Morty",type:"Ghost",city:"Ecruteak",badge:"Fog",lvCap:25,pokemon:["Gastly 21","Haunter 23","Gengar 25"],tips:"Normal+Dark moves."},
+    {leader:"Chuck",type:"Fighting",city:"Cianwood",badge:"Storm",lvCap:31,pokemon:["Primeape 29","Poliwrath 31"],tips:"Flying/Psychic."},
+    {leader:"Jasmine",type:"Steel",city:"Olivine",badge:"Mineral",lvCap:35,pokemon:["Magnemite 30","Magnemite 30","Steelix 35"],tips:"Fire/Ground/Fighting."},
+    {leader:"Pryce",type:"Ice",city:"Mahogany",badge:"Glacier",lvCap:34,pokemon:["Seel 30","Dewgong 32","Piloswine 34"],tips:"Fire/Fighting."},
+    {leader:"Clair",type:"Dragon",city:"Blackthorn",badge:"Rising",lvCap:41,pokemon:["Gyarados 38","Dragonair 38","Dragonair 38","Kingdra 41"],tips:"Ice moves. Kingdra só fraco a Dragon."},
+    {leader:"E4 Will",type:"Psychic",city:"Elite Four",badge:"—",lvCap:42,pokemon:["Xatu 40","Jynx 41","Slowbro 41","Exeggutor 41","Xatu 42"],tips:"Dark/Bug/Ghost."},
+    {leader:"E4 Koga",type:"Poison",city:"Elite Four",badge:"—",lvCap:44,pokemon:["Ariados 40","Forretress 43","Muk 42","Venomoth 41","Crobat 44"],tips:"Psychic/Ground."},
+    {leader:"E4 Bruno",type:"Fighting",city:"Elite Four",badge:"—",lvCap:46,pokemon:["Hitmontop 42","Hitmonlee 42","Hitmonchan 42","Onix 43","Machamp 46"],tips:"Psychic/Flying."},
+    {leader:"E4 Karen",type:"Dark",city:"Elite Four",badge:"—",lvCap:47,pokemon:["Umbreon 42","Vileplume 42","Gengar 45","Murkrow 44","Houndoom 47"],tips:"Fighting/Bug. Houndoom é Fire/Dark."},
+    {leader:"Champion Lance",type:"Dragon",city:"Champion",badge:"★",lvCap:50,pokemon:["Gyarados 46","Dragonite 49","Dragonite 49","Charizard 48","Aerodactyl 48","Dragonite 50"],tips:"Ice Beam + Electric. 3 Dragonite!"}
+  ],routes:["Route 29","Route 30","Route 31","Dark Cave","Route 32","Union Cave","Route 33","Slowpoke Well","Ilex Forest","Route 34","Route 35","National Park","Route 36-37","Burned Tower","Route 38-39","Route 40-41","Route 42","Mt. Mortar","Route 43","Lake of Rage","Route 44","Ice Path","Route 45-46","Whirl Islands","Route 47-48","Victory Road"]},
+  emerald:{name:"Emerald",gen:3,region:"Hoenn",gyms:[
+    {leader:"Roxanne",type:"Rock",city:"Rustboro",badge:"Stone",lvCap:15,pokemon:["Geodude 12","Geodude 12","Nosepass 15"],tips:"Water/Grass."},
+    {leader:"Brawly",type:"Fighting",city:"Dewford",badge:"Knuckle",lvCap:19,pokemon:["Machop 16","Meditite 16","Makuhita 19"],tips:"Flying/Psychic."},
+    {leader:"Wattson",type:"Electric",city:"Mauville",badge:"Dynamo",lvCap:24,pokemon:["Voltorb 20","Magneton 22","Manectric 24"],tips:"Ground. Marshtomp."},
+    {leader:"Flannery",type:"Fire",city:"Lavaridge",badge:"Heat",lvCap:29,pokemon:["Numel 24","Slugma 24","Camerupt 26","Torkoal 29"],tips:"Water/Ground."},
+    {leader:"Norman",type:"Normal",city:"Petalburg",badge:"Balance",lvCap:31,pokemon:["Spinda 27","Vigoroth 27","Linoone 29","Slaking 31"],tips:"Fighting. Ataque no Truant."},
+    {leader:"Winona",type:"Flying",city:"Fortree",badge:"Feather",lvCap:33,pokemon:["Swablu 29","Tropius 29","Pelipper 30","Skarmory 31","Altaria 33"],tips:"Electric/Ice/Rock."},
+    {leader:"Tate & Liza",type:"Psychic",city:"Mossdeep",badge:"Mind",lvCap:42,pokemon:["Claydol 41","Xatu 41","Lunatone 42","Solrock 42"],tips:"Doubles. Dark/Ghost."},
+    {leader:"Juan",type:"Water",city:"Sootopolis",badge:"Rain",lvCap:46,pokemon:["Luvdisc 41","Whiscash 41","Sealeo 43","Crawdaunt 43","Kingdra 46"],tips:"Grass/Electric."},
+    {leader:"E4 Sidney",type:"Dark",city:"Elite Four",badge:"—",lvCap:49,pokemon:["Mightyena 46","Shiftry 48","Cacturne 46","Crawdaunt 48","Absol 49"],tips:"Fighting/Bug."},
+    {leader:"E4 Phoebe",type:"Ghost",city:"Elite Four",badge:"—",lvCap:51,pokemon:["Dusclops 48","Banette 49","Sableye 50","Banette 49","Dusclops 51"],tips:"Dark moves."},
+    {leader:"E4 Glacia",type:"Ice",city:"Elite Four",badge:"—",lvCap:53,pokemon:["Sealeo 50","Glalie 50","Sealeo 52","Glalie 52","Walrein 53"],tips:"Fire/Fighting/Rock."},
+    {leader:"E4 Drake",type:"Dragon",city:"Elite Four",badge:"—",lvCap:55,pokemon:["Shelgon 52","Altaria 54","Flygon 53","Flygon 53","Salamence 55"],tips:"Ice. Dragon Dance Salamence perigoso."},
+    {leader:"Champion Steven",type:"Steel",city:"Champion",badge:"★",lvCap:58,pokemon:["Skarmory 57","Claydol 55","Aggron 56","Cradily 56","Armaldo 56","Metagross 58"],tips:"Fire/Water/Ground. Metagross é Steel/Psychic."}
+  ],routes:["Route 101-104","Petalburg Woods","Route 105-110","Route 111","Route 112-114","Meteor Falls","Route 115-117","Route 118-120","Route 121-123","Mt. Pyre","Route 124-128","Shoal Cave","Route 129-134","Sky Pillar","Victory Road"]},
+  dppt:{name:"Diamond/Pearl/Platinum",gen:4,region:"Sinnoh",gyms:[
+    {leader:"Roark",type:"Rock",city:"Oreburgh",badge:"Coal",lvCap:14,pokemon:["Geodude 12","Onix 12","Cranidos 14"],tips:"Water/Grass/Fighting."},
+    {leader:"Gardenia",type:"Grass",city:"Eterna",badge:"Forest",lvCap:22,pokemon:["Turtwig 19","Cherrim 19","Roserade 22"],tips:"Fire/Flying/Ice."},
+    {leader:"Maylene",type:"Fighting",city:"Veilstone",badge:"Cobble",lvCap:30,pokemon:["Meditite 27","Machoke 27","Lucario 30"],tips:"Flying/Psychic."},
+    {leader:"Crasher Wake",type:"Water",city:"Pastoria",badge:"Fen",lvCap:30,pokemon:["Gyarados 27","Quagsire 27","Floatzel 30"],tips:"Grass/Electric."},
+    {leader:"Fantina",type:"Ghost",city:"Hearthome",badge:"Relic",lvCap:36,pokemon:["Duskull 24","Haunter 24","Mismagius 26"],tips:"Dark/Normal. (Pt: levels mais altos)"},
+    {leader:"Byron",type:"Steel",city:"Canalave",badge:"Mine",lvCap:39,pokemon:["Magneton 37","Steelix 38","Bastiodon 39"],tips:"Fire/Ground/Fighting."},
+    {leader:"Candice",type:"Ice",city:"Snowpoint",badge:"Icicle",lvCap:42,pokemon:["Sneasel 38","Piloswine 40","Abomasnow 40","Froslass 42"],tips:"Fire/Fighting/Rock."},
+    {leader:"Volkner",type:"Electric",city:"Sunyshore",badge:"Beacon",lvCap:46,pokemon:["Jolteon 44","Raichu 46","Luxray 48","Electivire 46"],tips:"Ground type."},
+    {leader:"E4 Aaron",type:"Bug",city:"Elite Four",badge:"—",lvCap:53,pokemon:["Dustox 49","Beautifly 49","Vespiquen 50","Heracross 51","Drapion 53"],tips:"Fire/Flying/Rock."},
+    {leader:"E4 Bertha",type:"Ground",city:"Elite Four",badge:"—",lvCap:55,pokemon:["Whiscash 50","Gliscor 53","Golem 52","Rhyperior 52","Hippowdon 55"],tips:"Water/Grass/Ice."},
+    {leader:"E4 Flint",type:"Fire",city:"Elite Four",badge:"—",lvCap:57,pokemon:["Houndoom 52","Flareon 55","Rapidash 53","Infernape 55","Magmortar 57"],tips:"Water/Ground/Rock."},
+    {leader:"E4 Lucian",type:"Psychic",city:"Elite Four",badge:"—",lvCap:59,pokemon:["Mr. Mime 53","Espeon 55","Bronzong 54","Alakazam 56","Gallade 59"],tips:"Dark/Bug/Ghost."},
+    {leader:"Champion Cynthia",type:"Mixed",city:"Champion",badge:"★",lvCap:62,pokemon:["Spiritomb 58","Roserade 58","Togekiss 60","Lucario 60","Milotic 58","Garchomp 62"],tips:"Ice Beam para Garchomp. Time muito diverso."}
+  ],routes:["Route 201-203","Oreburgh Gate","Route 204-207","Mt. Coronet","Route 208-212","Route 213-215","Route 216-217","Snowpoint Temple","Route 218-222","Route 223-224","Victory Road","Stark Mountain","Iron Island","Wayward Cave"]},
+  bdsp:{name:"Brilliant Diamond/Pearl",gen:8,region:"Sinnoh (remake)",gyms:[
+    {leader:"Roark",type:"Rock",city:"Oreburgh",badge:"Coal",lvCap:14,pokemon:["Geodude 12","Onix 12","Cranidos 14"],tips:"Mesmo que DP/Pt."},
+    {leader:"Gardenia",type:"Grass",city:"Eterna",badge:"Forest",lvCap:22,pokemon:["Cherubi 19","Turtwig 19","Roserade 22"],tips:"Fire/Flying."},
+    {leader:"Maylene",type:"Fighting",city:"Veilstone",badge:"Cobble",lvCap:30,pokemon:["Meditite 27","Machoke 27","Lucario 30"],tips:"Flying/Psychic."},
+    {leader:"Wake",type:"Water",city:"Pastoria",badge:"Fen",lvCap:30,pokemon:["Gyarados 27","Quagsire 27","Floatzel 30"],tips:"Grass/Electric."},
+    {leader:"Fantina",type:"Ghost",city:"Hearthome",badge:"Relic",lvCap:36,pokemon:["Drifblim 32","Gengar 34","Mismagius 36"],tips:"Dark."},
+    {leader:"Byron",type:"Steel",city:"Canalave",badge:"Mine",lvCap:39,pokemon:["Magneton 37","Steelix 38","Bastiodon 39"],tips:"Fire/Ground."},
+    {leader:"Candice",type:"Ice",city:"Snowpoint",badge:"Icicle",lvCap:42,pokemon:["Sneasel 38","Piloswine 40","Abomasnow 40","Froslass 42"],tips:"Fire/Fighting."},
+    {leader:"Volkner",type:"Electric",city:"Sunyshore",badge:"Beacon",lvCap:48,pokemon:["Raichu 46","Ambipom 47","Octillery 47","Luxray 49"],tips:"Ground."},
+    {leader:"E4 Aaron",type:"Bug",city:"Elite Four",badge:"—",lvCap:55,pokemon:["Dustox 53","Beautifly 53","Vespiquen 54","Heracross 54","Drapion 57"],tips:"Fire/Flying."},
+    {leader:"E4 Bertha",type:"Ground",city:"Elite Four",badge:"—",lvCap:57,pokemon:["Quagsire 55","Sudowoodo 56","Golem 56","Whiscash 55","Hippowdon 59"],tips:"Water/Grass/Ice."},
+    {leader:"E4 Flint",type:"Fire",city:"Elite Four",badge:"—",lvCap:59,pokemon:["Rapidash 58","Steelix 57","Drifblim 58","Lopunny 57","Infernape 61"],tips:"Water/Ground."},
+    {leader:"E4 Lucian",type:"Psychic",city:"Elite Four",badge:"—",lvCap:61,pokemon:["Mr. Mime 59","Girafarig 59","Medicham 60","Alakazam 60","Bronzong 63"],tips:"Dark/Bug/Ghost."},
+    {leader:"Champion Cynthia",type:"Mixed",city:"Champion",badge:"★",lvCap:66,pokemon:["Spiritomb 61","Roserade 60","Gastrodon 60","Lucario 63","Milotic 63","Garchomp 66"],tips:"Garchomp é o boss. Ice Beam obrigatório."}
+  ],routes:["Route 201-224","Mt. Coronet","Iron Island","Victory Road","Stark Mountain","Wayward Cave","Grand Underground"]},
+  bw:{name:"Black/White",gen:5,region:"Unova",gyms:[
+    {leader:"Cilan/Chili/Cress",type:"Grass/Fire/Water",city:"Striaton",badge:"Trio",lvCap:14,pokemon:["Lillipup 12","Pansage/Pansear/Panpour 14"],tips:"Depende do starter."},
+    {leader:"Lenora",type:"Normal",city:"Nacrene",badge:"Basic",lvCap:20,pokemon:["Herdier 18","Watchog 20"],tips:"Fighting. Cuidado Retaliate."},
+    {leader:"Burgh",type:"Bug",city:"Castelia",badge:"Insect",lvCap:23,pokemon:["Whirlipede 21","Dwebble 21","Leavanny 23"],tips:"Fire/Flying/Rock."},
+    {leader:"Elesa",type:"Electric",city:"Nimbasa",badge:"Bolt",lvCap:27,pokemon:["Emolga 25","Emolga 25","Zebstrika 27"],tips:"Ground. Emolga é Electric/Flying!"},
+    {leader:"Clay",type:"Ground",city:"Driftveil",badge:"Quake",lvCap:31,pokemon:["Krokorok 29","Palpitoad 29","Excadrill 31"],tips:"Water/Grass/Ice."},
+    {leader:"Skyla",type:"Flying",city:"Mistralton",badge:"Jet",lvCap:33,pokemon:["Swoobat 33","Unfezant 33","Swanna 35"],tips:"Electric/Ice/Rock."},
+    {leader:"Brycen",type:"Ice",city:"Icirrus",badge:"Freeze",lvCap:39,pokemon:["Vanillish 37","Cryogonal 37","Beartic 39"],tips:"Fire/Fighting/Rock."},
+    {leader:"Drayden/Iris",type:"Dragon",city:"Opelucid",badge:"Legend",lvCap:41,pokemon:["Fraxure 41","Druddigon 41","Haxorus 43"],tips:"Ice. Dragon Dance Haxorus perigoso."},
+    {leader:"E4 Shauntal",type:"Ghost",city:"Elite Four",badge:"—",lvCap:48,pokemon:["Cofagrigus 48","Jellicent 48","Golurk 48","Chandelure 50"],tips:"Dark. Chandelure Fire/Ghost forte."},
+    {leader:"E4 Grimsley",type:"Dark",city:"Elite Four",badge:"—",lvCap:48,pokemon:["Scrafty 48","Krookodile 48","Liepard 48","Bisharp 50"],tips:"Fighting/Bug."},
+    {leader:"E4 Caitlin",type:"Psychic",city:"Elite Four",badge:"—",lvCap:48,pokemon:["Reuniclus 48","Sigilyph 48","Musharna 48","Gothitelle 50"],tips:"Dark/Bug/Ghost."},
+    {leader:"E4 Marshal",type:"Fighting",city:"Elite Four",badge:"—",lvCap:48,pokemon:["Throh 48","Sawk 48","Conkeldurr 48","Mienshao 50"],tips:"Flying/Psychic."},
+    {leader:"Champion N/Ghetsis",type:"Mixed",city:"Champion",badge:"★",lvCap:54,pokemon:["Hydreigon 54","Eelektross 50","Seismitoad 50","Cofagrigus 50","Bouffalant 50","Bisharp 52"],tips:"Ghetsis Hydreigon é o terror. Ice/Fighting."}
+  ],routes:["Route 1-3","Wellspring Cave","Route 4","Desert Resort","Relic Castle","Route 5-7","Celestial Tower","Route 8-9","Twist Mountain","Route 10-13","Village Bridge","Route 14-18","Victory Road","Chargestone Cave","Mistralton Cave","Pinwheel Forest","Lostlorn Forest"]},
+  b2w2:{name:"Black 2/White 2",gen:5,region:"Unova",gyms:[
+    {leader:"Cheren",type:"Normal",city:"Aspertia",badge:"Basic",lvCap:13,pokemon:["Patrat 11","Lillipup 13"],tips:"Fighting."},
+    {leader:"Roxie",type:"Poison",city:"Virbank",badge:"Toxic",lvCap:18,pokemon:["Koffing 16","Whirlipede 18"],tips:"Psychic/Ground."},
+    {leader:"Burgh",type:"Bug",city:"Castelia",badge:"Insect",lvCap:24,pokemon:["Dwebble 22","Shelmet 22","Leavanny 24"],tips:"Fire/Flying."},
+    {leader:"Elesa",type:"Electric",city:"Nimbasa",badge:"Bolt",lvCap:30,pokemon:["Emolga 28","Flaaffy 28","Zebstrika 30"],tips:"Ground."},
+    {leader:"Clay",type:"Ground",city:"Driftveil",badge:"Quake",lvCap:33,pokemon:["Krokorok 31","Sandslash 31","Excadrill 33"],tips:"Water/Grass/Ice."},
+    {leader:"Skyla",type:"Flying",city:"Mistralton",badge:"Jet",lvCap:37,pokemon:["Swoobat 37","Skarmory 37","Swanna 39"],tips:"Electric/Ice/Rock."},
+    {leader:"Drayden",type:"Dragon",city:"Opelucid",badge:"Legend",lvCap:46,pokemon:["Druddigon 46","Flygon 46","Haxorus 48"],tips:"Ice. Dragon."},
+    {leader:"Marlon",type:"Water",city:"Humilau",badge:"Wave",lvCap:49,pokemon:["Carracosta 49","Wailord 49","Jellicent 51"],tips:"Grass/Electric."},
+    {leader:"E4 Shauntal",type:"Ghost",city:"E4",badge:"—",lvCap:58,pokemon:["Cofagrigus 56","Golurk 56","Chandelure 58","Drifblim 56"],tips:"Dark."},
+    {leader:"E4 Grimsley",type:"Dark",city:"E4",badge:"—",lvCap:58,pokemon:["Liepard 56","Scrafty 56","Krookodile 58","Bisharp 56"],tips:"Fighting/Bug."},
+    {leader:"E4 Caitlin",type:"Psychic",city:"E4",badge:"—",lvCap:58,pokemon:["Musharna 56","Sigilyph 56","Gothitelle 58","Reuniclus 56"],tips:"Dark/Bug/Ghost."},
+    {leader:"E4 Marshal",type:"Fighting",city:"E4",badge:"—",lvCap:58,pokemon:["Throh 56","Sawk 56","Mienshao 58","Conkeldurr 56"],tips:"Flying/Psychic."},
+    {leader:"Champion Iris",type:"Dragon",city:"Champion",badge:"★",lvCap:59,pokemon:["Hydreigon 57","Druddigon 57","Aggron 57","Archeops 57","Lapras 57","Haxorus 59"],tips:"Ice e Fighting. Time bem diverso."}
+  ],routes:["Route 19-23","Floccesy Ranch","Virbank Complex","Castelia Sewers","Route 4-7","Relic Passage","Route 8-13","Lentimas Town","Reversal Mountain","Strange House","Route 14-18","Victory Road","Clay Tunnel","Seaside Cave"]},
+  xy:{name:"X/Y",gen:6,region:"Kalos",gyms:[
+    {leader:"Viola",type:"Bug",city:"Santalune",badge:"Bug",lvCap:12,pokemon:["Surskit 10","Vivillon 12"],tips:"Fire/Flying/Rock."},
+    {leader:"Grant",type:"Rock",city:"Cyllage",badge:"Cliff",lvCap:25,pokemon:["Amaura 25","Tyrunt 25"],tips:"Water/Grass/Fighting/Steel."},
+    {leader:"Korrina",type:"Fighting",city:"Shalour",badge:"Rumble",lvCap:32,pokemon:["Mienfoo 29","Machoke 28","Hawlucha 32"],tips:"Flying/Psychic/Fairy."},
+    {leader:"Ramos",type:"Grass",city:"Coumarine",badge:"Plant",lvCap:34,pokemon:["Jumpluff 30","Weepinbell 31","Gogoat 34"],tips:"Fire/Ice/Flying."},
+    {leader:"Clemont",type:"Electric",city:"Lumiose",badge:"Voltage",lvCap:37,pokemon:["Emolga 35","Magneton 35","Heliolisk 37"],tips:"Ground."},
+    {leader:"Valerie",type:"Fairy",city:"Laverre",badge:"Fairy",lvCap:38,pokemon:["Mawile 38","Mr. Mime 39","Sylveon 42"],tips:"Poison/Steel."},
+    {leader:"Olympia",type:"Psychic",city:"Anistar",badge:"Psychic",lvCap:44,pokemon:["Sigilyph 44","Slowking 45","Meowstic 48"],tips:"Dark/Bug/Ghost."},
+    {leader:"Wulfric",type:"Ice",city:"Snowbelle",badge:"Iceberg",lvCap:56,pokemon:["Abomasnow 56","Cryogonal 55","Avalugg 59"],tips:"Fire/Fighting/Steel."},
+    {leader:"E4 Wikstrom",type:"Steel",city:"E4",badge:"—",lvCap:65,pokemon:["Klefki 63","Probopass 63","Scizor 63","Aegislash 65"],tips:"Fire/Ground/Fighting."},
+    {leader:"E4 Malva",type:"Fire",city:"E4",badge:"—",lvCap:65,pokemon:["Pyroar 63","Torkoal 63","Chandelure 63","Talonflame 65"],tips:"Water/Rock/Ground."},
+    {leader:"E4 Drasna",type:"Dragon",city:"E4",badge:"—",lvCap:65,pokemon:["Dragalge 63","Druddigon 63","Altaria 63","Noivern 65"],tips:"Ice/Fairy/Dragon."},
+    {leader:"E4 Siebold",type:"Water",city:"E4",badge:"—",lvCap:65,pokemon:["Clawitzer 63","Starmie 63","Gyarados 63","Barbaracle 65"],tips:"Grass/Electric."},
+    {leader:"Champion Diantha",type:"Mixed",city:"Champion",badge:"★",lvCap:68,pokemon:["Hawlucha 64","Tyrantrum 65","Aurorus 65","Gourgeist 65","Goodra 66","Gardevoir-Mega 68"],tips:"Mega Gardevoir é o ace. Poison/Steel."}
+  ],routes:["Route 1-22","Santalune Forest","Glittering Cave","Connecting Cave","Reflection Cave","Route 8 (Muraille Coast)","Azure Bay","Frost Cavern","Terminus Cave","Victory Road","Pokemon Village","Lost Hotel","Chamber of Emptiness"]},
+  sm:{name:"Sun/Moon",gen:7,region:"Alola",gyms:[
+    {leader:"Trial: Ilima",type:"Normal",city:"Verdant Cavern",badge:"Normalium Z",lvCap:12,pokemon:["Totem Gumshoos/Raticate 12"],tips:"Fighting."},
+    {leader:"Trial: Lana",type:"Water",city:"Brooklet Hill",badge:"Waterium Z",lvCap:20,pokemon:["Totem Wishiwashi 20"],tips:"Grass/Electric. School Form é forte."},
+    {leader:"Trial: Kiawe",type:"Fire",city:"Wela Volcano",badge:"Firium Z",lvCap:22,pokemon:["Totem Marowak-Alola 22"],tips:"Water/Ground. Ghost/Fire type."},
+    {leader:"Trial: Mallow",type:"Grass",city:"Lush Jungle",badge:"Grassium Z",lvCap:24,pokemon:["Totem Lurantis 24"],tips:"Fire/Ice/Flying."},
+    {leader:"Trial: Sophocles",type:"Electric",city:"Hokulani",badge:"Electrium Z",lvCap:29,pokemon:["Totem Vikavolt 29"],tips:"Ground."},
+    {leader:"Trial: Acerola",type:"Ghost",city:"Thrifty Megamart",badge:"Ghostium Z",lvCap:33,pokemon:["Totem Mimikyu 33"],tips:"Dark/Ghost. Disguise absorve 1 hit."},
+    {leader:"Trial: Vast Poni",type:"Dragon",city:"Vast Poni Canyon",badge:"Dragonium Z",lvCap:45,pokemon:["Totem Kommo-o 45"],tips:"Ice/Fairy. Kommo-o Fighting/Dragon."},
+    {leader:"Kahuna Hala",type:"Fighting",city:"Melemele",badge:"Fightinium Z",lvCap:15,pokemon:["Mankey 14","Makuhita 14","Crabrawler 15"],tips:"Flying/Psychic/Fairy."},
+    {leader:"Kahuna Olivia",type:"Rock",city:"Akala",badge:"Rockium Z",lvCap:27,pokemon:["Nosepass 26","Boldore 26","Lycanroc-Midnight 27"],tips:"Water/Grass/Fighting."},
+    {leader:"Kahuna Nanu",type:"Dark",city:"Ula'ula",badge:"Darkinium Z",lvCap:38,pokemon:["Sableye 38","Krokorok 38","Persian-Alola 38"],tips:"Fighting/Bug/Fairy."},
+    {leader:"Kahuna Hapu",type:"Ground",city:"Poni",badge:"Groundium Z",lvCap:47,pokemon:["Dugtrio-Alola 47","Gastrodon 47","Flygon 47","Mudsdale 48"],tips:"Water/Grass/Ice."},
+    {leader:"E4 Hala",type:"Fighting",city:"E4",badge:"—",lvCap:56,pokemon:["Hariyama 54","Primeape 54","Bewear 54","Poliwrath 54","Crabominable 56"],tips:"Flying/Psychic/Fairy."},
+    {leader:"E4 Olivia",type:"Rock",city:"E4",badge:"—",lvCap:56,pokemon:["Relicanth 54","Carbink 54","Golem-Alola 54","Probopass 54","Lycanroc-Midnight 56"],tips:"Water/Grass/Fighting."},
+    {leader:"E4 Acerola",type:"Ghost",city:"E4",badge:"—",lvCap:56,pokemon:["Sableye 54","Dhelmise 54","Drifblim 54","Froslass 54","Palossand 56"],tips:"Dark/Ghost."},
+    {leader:"E4 Kahili",type:"Flying",city:"E4",badge:"—",lvCap:56,pokemon:["Skarmory 54","Crobat 54","Oricorio 54","Mandibuzz 54","Toucannon 56"],tips:"Electric/Ice/Rock."},
+    {leader:"Champion Kukui",type:"Mixed",city:"Champion",badge:"★",lvCap:58,pokemon:["Lycanroc-Midday 57","Magnezone 56","Braviary 56","Ninetales-Alola 56","Snorlax 56","Incineroar/Primarina/Decidueye 58"],tips:"Time depende do starter. Diversifique."}
+  ],routes:["Route 1-17","Verdant Cavern","Brooklet Hill","Wela Volcano Park","Lush Jungle","Diglett's Tunnel","Haina Desert","Mount Lanakila","Ten Carat Hill","Melemele Meadow","Paniola Ranch","Memorial Hill","Mount Hokulani","Blush Mountain","Vast Poni Canyon","Poni Wilds"]},
+  swsh:{name:"Sword/Shield",gen:8,region:"Galar",gyms:[
+    {leader:"Milo",type:"Grass",city:"Turffield",badge:"Grass",lvCap:20,pokemon:["Gossifleur 19","Eldegoss 20 (Dmax)"],tips:"Fire/Ice/Flying."},
+    {leader:"Nessa",type:"Water",city:"Hulbury",badge:"Water",lvCap:24,pokemon:["Goldeen 22","Arrokuda 23","Drednaw 24 (Dmax)"],tips:"Grass/Electric."},
+    {leader:"Kabu",type:"Fire",city:"Motostoke",badge:"Fire",lvCap:27,pokemon:["Ninetales 25","Arcanine 25","Centiskorch 27 (Gmax)"],tips:"Water/Rock/Ground."},
+    {leader:"Bea/Allister",type:"Fighting/Ghost",city:"Stow-on-Side",badge:"Fighting/Ghost",lvCap:36,pokemon:["Hitmontop/Galarian Yamask 34","Pangoro/Cursola 34","Machamp/Gengar 36 (Gmax)"],tips:"Flying+Psychic / Dark."},
+    {leader:"Opal",type:"Fairy",city:"Ballonlea",badge:"Fairy",lvCap:38,pokemon:["Weezing-G 36","Mawile 36","Togekiss 37","Alcremie 38 (Gmax)"],tips:"Poison/Steel."},
+    {leader:"Gordie/Melony",type:"Rock/Ice",city:"Circhester",badge:"Rock/Ice",lvCap:42,pokemon:["Barbaracle/Frosmoth 40","Shuckle/Darmanitan-G 40","Coalossal/Lapras 42 (Gmax)"],tips:"Water-Fighting / Fire-Fighting."},
+    {leader:"Piers",type:"Dark",city:"Spikemuth",badge:"Dark",lvCap:44,pokemon:["Scrafty 44","Malamar 44","Skuntank 44","Obstagoon 46"],tips:"Fighting/Bug/Fairy."},
+    {leader:"Raihan",type:"Dragon",city:"Hammerlocke",badge:"Dragon",lvCap:48,pokemon:["Flygon 47","Sandaconda 46","Gigalith 46","Duraludon 48 (Gmax)"],tips:"Ice/Fairy. Weather team."},
+    {leader:"Champion Leon",type:"Mixed",city:"Champion",badge:"★",lvCap:65,pokemon:["Aegislash 62","Dragapult 62","Haxorus 63","Seismitoad 64","Mr. Rime/Cinderace 64","Charizard 65 (Gmax)"],tips:"Time varia por starter. Gmax Charizard é o ace."}
+  ],routes:["Route 1-10","Wild Area (vários biomas)","Motostoke Outskirts","Galar Mine 1 & 2","Glimwood Tangle","Dusty Bowl","Lake of Outrage","Hammerlocke Hills","Slumbering Weald","Tower of Darkness/Waters","Crown Tundra","Isle of Armor"]},
+  sv:{name:"Scarlet/Violet",gen:9,region:"Paldea",gyms:[
+    {leader:"Katy",type:"Bug",city:"Cortondo",badge:"Bug",lvCap:15,pokemon:["Nymble 14","Tarountula 14","Teddiursa (Tera Bug) 15"],tips:"Fire/Flying/Rock."},
+    {leader:"Brassius",type:"Grass",city:"Artazon",badge:"Grass",lvCap:17,pokemon:["Petilil 16","Smoliv 16","Sudowoodo (Tera Grass) 17"],tips:"Fire/Ice/Poison."},
+    {leader:"Iono",type:"Electric",city:"Levincia",badge:"Electric",lvCap:24,pokemon:["Wattrel 23","Bellibolt 23","Luxio 23","Mismagius (Tera Elec) 24"],tips:"Ground."},
+    {leader:"Kofu",type:"Water",city:"Cascarrafa",badge:"Water",lvCap:30,pokemon:["Veluza 29","Wugtrio 29","Crabominable (Tera Water) 30"],tips:"Grass/Electric."},
+    {leader:"Larry",type:"Normal",city:"Medali",badge:"Normal",lvCap:36,pokemon:["Komala 35","Dudunsparce 35","Staraptor (Tera Normal) 36"],tips:"Fighting."},
+    {leader:"Ryme",type:"Ghost",city:"Montenevera",badge:"Ghost",lvCap:42,pokemon:["Banette 41","Mimikyu 41","Houndstone 41","Toxtricity (Tera Ghost) 42"],tips:"Dark."},
+    {leader:"Tulip",type:"Psychic",city:"Alfornada",badge:"Psychic",lvCap:45,pokemon:["Farigiraf 44","Gardevoir 44","Espathra 44","Florges (Tera Psy) 45"],tips:"Dark/Bug/Ghost."},
+    {leader:"Grusha",type:"Ice",city:"Glaseado",badge:"Ice",lvCap:48,pokemon:["Frosmoth 47","Beartic 47","Cetitan 47","Altaria (Tera Ice) 48"],tips:"Fire/Fighting/Steel."},
+    {leader:"E4 Rika",type:"Ground",city:"E4",badge:"—",lvCap:58,pokemon:["Whiscash 57","Camerupt 57","Donphan 57","Dugtrio 57","Clodsire 58"],tips:"Water/Grass/Ice."},
+    {leader:"E4 Poppy",type:"Steel",city:"E4",badge:"—",lvCap:59,pokemon:["Copperajah 58","Magnezone 58","Corviknight 58","Bronzong 58","Tinkaton 59"],tips:"Fire/Ground/Fighting."},
+    {leader:"E4 Larry",type:"Flying",city:"E4",badge:"—",lvCap:60,pokemon:["Tropius 59","Staraptor 59","Oricorio 59","Altaria 59","Flamigo 60"],tips:"Electric/Ice/Rock."},
+    {leader:"E4 Hassel",type:"Dragon",city:"E4",badge:"—",lvCap:61,pokemon:["Noivern 60","Haxorus 60","Dragalge 60","Flapple 60","Baxcalibur 61"],tips:"Ice/Fairy."},
+    {leader:"Champion Geeta",type:"Mixed",city:"Champion",badge:"★",lvCap:62,pokemon:["Espathra 61","Gogoat 61","Veluza 61","Avalugg 61","Kingambit 61","Glimmora 62"],tips:"Glimmora é Poison/Rock com Tera Rock."},
+    {leader:"Final: Nemona",type:"Mixed",city:"Top Champion",badge:"★★",lvCap:66,pokemon:["Lycanroc 65","Goodra 65","Orthworm 65","Dudunsparce 65","Pawmot 65","Meowscarada/Skeledirge/Quaquaval 66"],tips:"Ace depende do starter que NÃO escolheu."}
+  ],routes:["South Province Area 1-5","West Province Area 1-3","East Province Area 1-3","North Province Area 1-3","Tagtree Thicket","Dalizapa Passage","Casseroya Lake","Glaseado Mountain","Asado Desert","Area Zero","Great Crater","Kitakami (DLC)","Blueberry Academy (DLC)"]},
+  bw2:{name:"Black 2/White 2",gen:5,region:"Unova",gyms:[
+    {leader:"Cheren",type:"Normal",city:"Aspertia",badge:"Basic",lvCap:13,pokemon:["Patrat 11","Lillipup 13"],tips:"Fighting. Riolu de Flocessy Ranch."},
+    {leader:"Roxie",type:"Poison",city:"Virbank",badge:"Toxic",lvCap:18,pokemon:["Koffing 16","Whirlipede 18"],tips:"Psychic/Ground."},
+    {leader:"Burgh",type:"Bug",city:"Castelia",badge:"Insect",lvCap:24,pokemon:["Swadloon 22","Dwebble 22","Leavanny 24"],tips:"Fire/Flying/Rock."},
+    {leader:"Elesa",type:"Electric",city:"Nimbasa",badge:"Bolt",lvCap:30,pokemon:["Emolga 28","Flaaffy 28","Zebstrika 30"],tips:"Ground."},
+    {leader:"Clay",type:"Ground",city:"Driftveil",badge:"Quake",lvCap:33,pokemon:["Krokorok 31","Sandslash 31","Excadrill 33"],tips:"Water/Grass/Ice."},
+    {leader:"Skyla",type:"Flying",city:"Mistralton",badge:"Jet",lvCap:37,pokemon:["Swoobat 33","Skarmory 33","Swanna 35"],tips:"Electric/Ice."},
+    {leader:"Drayden",type:"Dragon",city:"Opelucid",badge:"Legend",lvCap:46,pokemon:["Druddigon 43","Flygon 43","Haxorus 46"],tips:"Ice/Dragon."},
+    {leader:"Marlon",type:"Water",city:"Humilau",badge:"Wave",lvCap:51,pokemon:["Carracosta 49","Wailord 49","Jellicent 51"],tips:"Grass/Electric."},
+    {leader:"E4 Shauntal",type:"Ghost",city:"E4",badge:"—",lvCap:58,pokemon:["Cofagrigus 56","Golurk 56","Chandelure 58","Drifblim 56"],tips:"Dark."},
+    {leader:"E4 Grimsley",type:"Dark",city:"E4",badge:"—",lvCap:58,pokemon:["Liepard 56","Scrafty 56","Krookodile 58","Bisharp 56"],tips:"Fighting/Bug."},
+    {leader:"E4 Caitlin",type:"Psychic",city:"E4",badge:"—",lvCap:58,pokemon:["Musharna 56","Reuniclus 56","Gothitelle 58","Sigilyph 56"],tips:"Dark/Bug/Ghost."},
+    {leader:"E4 Marshal",type:"Fighting",city:"E4",badge:"—",lvCap:58,pokemon:["Throh 56","Sawk 56","Mienshao 58","Conkeldurr 56"],tips:"Flying/Psychic."},
+    {leader:"Champion Iris",type:"Dragon",city:"Champion",badge:"★",lvCap:59,pokemon:["Hydreigon 57","Druddigon 57","Aggron 57","Archeops 57","Lapras 57","Haxorus 59"],tips:"Ice/Fairy. Haxorus Focus Sash!"}
+  ],routes:["Route 19-20","Flocessy Ranch","Route 4","Desert Resort","Relic Passage","Route 5-6","Lostlorn Forest","Route 7","Celestial Tower","Route 8","Moor of Icirrus","Route 9","Route 11-15","Route 21-23","Giant Chasm","Reversal Mountain","Strange House","Victory Road"]},
+  oras:{name:"Omega Ruby/Alpha Sapphire",gen:6,region:"Hoenn (remake)",gyms:[
+    {leader:"Roxanne",type:"Rock",city:"Rustboro",badge:"Stone",lvCap:15,pokemon:["Geodude 12","Geodude 12","Nosepass 15"],tips:"Water/Grass."},
+    {leader:"Brawly",type:"Fighting",city:"Dewford",badge:"Knuckle",lvCap:19,pokemon:["Machop 14","Meditite 14","Makuhita 19"],tips:"Flying/Psychic."},
+    {leader:"Wattson",type:"Electric",city:"Mauville",badge:"Dynamo",lvCap:24,pokemon:["Magnemite 19","Voltorb 19","Magneton 22","Manectric 24"],tips:"Ground."},
+    {leader:"Flannery",type:"Fire",city:"Lavaridge",badge:"Heat",lvCap:29,pokemon:["Slugma 26","Numel 26","Torkoal 29"],tips:"Water/Ground."},
+    {leader:"Norman",type:"Normal",city:"Petalburg",badge:"Balance",lvCap:31,pokemon:["Spinda 27","Vigoroth 27","Linoone 29","Slaking 31"],tips:"Fighting."},
+    {leader:"Winona",type:"Flying",city:"Fortree",badge:"Feather",lvCap:33,pokemon:["Swellow 29","Pelipper 29","Skarmory 31","Altaria 33"],tips:"Electric/Ice."},
+    {leader:"Tate & Liza",type:"Psychic",city:"Mossdeep",badge:"Mind",lvCap:45,pokemon:["Solrock 45","Lunatone 45"],tips:"Doubles. Dark/Ghost."},
+    {leader:"Wallace",type:"Water",city:"Sootopolis",badge:"Rain",lvCap:46,pokemon:["Luvdisc 44","Whiscash 44","Sealeo 44","Milotic 46"],tips:"Grass/Electric."},
+    {leader:"E4 Sidney",type:"Dark",city:"E4",badge:"—",lvCap:53,pokemon:["Mightyena 50","Shiftry 50","Sharpedo 52","Cacturne 50","Absol 53"],tips:"Fighting/Bug."},
+    {leader:"E4 Phoebe",type:"Ghost",city:"E4",badge:"—",lvCap:54,pokemon:["Dusknoir 51","Banette 51","Sableye 53","Dusknoir 54"],tips:"Dark."},
+    {leader:"E4 Glacia",type:"Ice",city:"E4",badge:"—",lvCap:55,pokemon:["Glalie 52","Froslass 52","Glalie 54","Walrein 55"],tips:"Fire/Fighting."},
+    {leader:"E4 Drake",type:"Dragon",city:"E4",badge:"—",lvCap:55,pokemon:["Altaria 53","Flygon 53","Kingdra 53","Salamence 55"],tips:"Ice/Fairy."},
+    {leader:"Champion Steven",type:"Steel",city:"Champion",badge:"★",lvCap:59,pokemon:["Skarmory 57","Claydol 55","Aggron 56","Cradily 56","Armaldo 56","Mega Metagross 59"],tips:"Fire/Water. Mega Metagross ace."}
+  ],routes:["Route 101-104","Petalburg Woods","Route 105-110","Route 111 Desert","Route 112-117","Route 118-123","Mt. Pyre","Route 124-131","Sky Pillar","Sea Mauville","Mirage Spots","Victory Road"]},
+  usum:{name:"Ultra Sun/Ultra Moon",gen:7,region:"Alola",gyms:[
+    {leader:"Ilima (Trial)",type:"Normal",city:"Verdant Cavern",badge:"Z-Crystal",lvCap:12,pokemon:["Gumshoos/Raticate (Totem) 12"],tips:"Fighting moves."},
+    {leader:"Lana (Trial)",type:"Water",city:"Brooklet Hill",badge:"Z-Crystal",lvCap:20,pokemon:["Araquanid (Totem) 20"],tips:"Grass/Electric."},
+    {leader:"Kiawe (Trial)",type:"Fire",city:"Wela Volcano",badge:"Z-Crystal",lvCap:22,pokemon:["Marowak-A (Totem) 22"],tips:"Water/Ground."},
+    {leader:"Mallow (Trial)",type:"Grass",city:"Lush Jungle",badge:"Z-Crystal",lvCap:24,pokemon:["Lurantis (Totem) 24"],tips:"Fire/Flying/Ice."},
+    {leader:"Sophocles (Trial)",type:"Electric",city:"Hokulani",badge:"Z-Crystal",lvCap:29,pokemon:["Togedemaru (Totem) 29"],tips:"Ground."},
+    {leader:"Acerola (Trial)",type:"Ghost",city:"Megamart",badge:"Z-Crystal",lvCap:33,pokemon:["Mimikyu (Totem) 33"],tips:"Dark. Break Disguise first."},
+    {leader:"Vast Poni (Trial)",type:"Dragon",city:"Vast Poni",badge:"Z-Crystal",lvCap:45,pokemon:["Kommo-o (Totem) 45"],tips:"Ice/Fairy."},
+    {leader:"E4 Molayne",type:"Steel",city:"E4",badge:"—",lvCap:57,pokemon:["Klefki 56","Bisharp 56","Magnezone 56","Metagross 56","Dugtrio-A 57"],tips:"Fire/Ground."},
+    {leader:"E4 Olivia",type:"Rock",city:"E4",badge:"—",lvCap:57,pokemon:["Armaldo 56","Relicanth 56","Carbink 56","Golem 56","Lycanroc 57"],tips:"Water/Grass."},
+    {leader:"E4 Acerola",type:"Ghost",city:"E4",badge:"—",lvCap:57,pokemon:["Banette 56","Drifblim 56","Dhelmise 56","Froslass 56","Palossand 57"],tips:"Dark."},
+    {leader:"E4 Kahili",type:"Flying",city:"E4",badge:"—",lvCap:57,pokemon:["Braviary 56","Hawlucha 56","Oricorio 56","Mandibuzz 56","Toucannon 57"],tips:"Electric/Ice."},
+    {leader:"Champion Kukui/Hau",type:"Mixed",city:"Champion",badge:"★",lvCap:60,pokemon:["Lycanroc 57","Braviary 56","Magnezone 56","Snorlax 56","Ninetales-A 56","Incineroar/Primarina/Decidueye 58"],tips:"Ace contra seu starter."}
+  ],routes:["Route 1-3","Hau'oli City","Verdant Cavern","Route 4-6","Brooklet Hill","Wela Volcano","Lush Jungle","Route 7-10","Hokulani","Route 11-15","Ula'ula Meadow","Vast Poni Canyon","Poni Plains","Resolution Cave","Ultra Space","Aether Paradise"]},
+  letsgo:{name:"Let's Go Pikachu/Eevee",gen:7,region:"Kanto (remake)",gyms:[
+    {leader:"Brock",type:"Rock",city:"Pewter",badge:"Boulder",lvCap:14,pokemon:["Geodude 11","Onix 12"],tips:"Pikachu Double Kick / Eevee Dig."},
+    {leader:"Misty",type:"Water",city:"Cerulean",badge:"Cascade",lvCap:21,pokemon:["Psyduck 18","Starmie 19"],tips:"Grass/Electric."},
+    {leader:"Lt. Surge",type:"Electric",city:"Vermilion",badge:"Thunder",lvCap:28,pokemon:["Voltorb 25","Magnemite 25","Raichu 26"],tips:"Ground."},
+    {leader:"Erika",type:"Grass",city:"Celadon",badge:"Rainbow",lvCap:33,pokemon:["Tangela 33","Weepinbell 33","Vileplume 34"],tips:"Fire/Ice/Flying."},
+    {leader:"Koga",type:"Poison",city:"Fuchsia",badge:"Soul",lvCap:43,pokemon:["Weezing 43","Muk 43","Golbat 43","Venomoth 43"],tips:"Psychic/Ground."},
+    {leader:"Sabrina",type:"Psychic",city:"Saffron",badge:"Marsh",lvCap:43,pokemon:["Mr. Mime 43","Slowbro 43","Jynx 43","Alakazam 44"],tips:"Bug/Dark/Ghost."},
+    {leader:"Blaine",type:"Fire",city:"Cinnabar",badge:"Volcano",lvCap:48,pokemon:["Magmar 47","Rapidash 47","Arcanine 48"],tips:"Water/Rock."},
+    {leader:"Giovanni",type:"Ground",city:"Viridian",badge:"Earth",lvCap:49,pokemon:["Dugtrio 49","Nidoqueen 49","Nidoking 49","Rhydon 50"],tips:"Water/Grass/Ice."},
+    {leader:"E4 Lorelei",type:"Ice",city:"E4",badge:"—",lvCap:53,pokemon:["Dewgong 51","Cloyster 51","Slowbro 51","Jynx 52","Lapras 53"],tips:"Electric/Fighting."},
+    {leader:"E4 Bruno",type:"Fighting",city:"E4",badge:"—",lvCap:55,pokemon:["Onix 52","Hitmonchan 52","Hitmonlee 52","Poliwrath 53","Machamp 55"],tips:"Flying/Psychic."},
+    {leader:"E4 Agatha",type:"Ghost",city:"E4",badge:"—",lvCap:56,pokemon:["Arbok 53","Gengar 54","Golbat 53","Weezing 53","Gengar 56"],tips:"Psychic/Ground."},
+    {leader:"E4 Lance",type:"Dragon",city:"E4",badge:"—",lvCap:56,pokemon:["Seadra 54","Aerodactyl 54","Gyarados 54","Charizard 54","Dragonite 56"],tips:"Ice/Electric."},
+    {leader:"Champion Blue",type:"Mixed",city:"Champion",badge:"★",lvCap:57,pokemon:["Pidgeot 56","Vileplume 56","Marowak 56","Rapidash 56","Slowbro 56","Mega Starter 57"],tips:"Shinies visíveis no overworld!"}
+  ],routes:["Route 1-4","Viridian Forest","Mt. Moon","Route 5-10","Rock Tunnel","Route 11-15","Route 16-18","Safari Zone","Route 19-21","Seafoam Islands","Route 22-23","Victory Road","Cerulean Cave","Pokemon Tower","Power Plant"]},
+  pla:{name:"Legends: Arceus",gen:8,region:"Hisui",gyms:[
+    {leader:"Kleavor (Noble)",type:"Bug",city:"Obsidian Fieldlands",badge:"Noble",lvCap:18,pokemon:["Kleavor 18"],tips:"Bug/Rock. Desvie e jogue Balms."},
+    {leader:"Lilligant (Noble)",type:"Grass",city:"Crimson Mirelands",badge:"Noble",lvCap:30,pokemon:["Lilligant-H 30"],tips:"Grass/Fighting. Ação em tempo real."},
+    {leader:"Arcanine (Noble)",type:"Fire",city:"Cobalt Coastlands",badge:"Noble",lvCap:36,pokemon:["Arcanine-H 36"],tips:"Fire/Rock."},
+    {leader:"Electrode (Noble)",type:"Electric",city:"Coronet Highlands",badge:"Noble",lvCap:46,pokemon:["Electrode-H 46"],tips:"Electric/Grass."},
+    {leader:"Avalugg (Noble)",type:"Ice",city:"Alabaster Icelands",badge:"Noble",lvCap:56,pokemon:["Avalugg-H 56"],tips:"Ice/Rock. Fire/Fighting."},
+    {leader:"Dialga/Palkia Origin",type:"Dragon",city:"Temple of Sinnoh",badge:"Final",lvCap:65,pokemon:["Origin Dialga/Palkia 65"],tips:"Boss final."},
+    {leader:"Arceus",type:"Normal",city:"Post-game",badge:"God",lvCap:75,pokemon:["Arceus 75"],tips:"Complete todas as research tasks."}
+  ],routes:["Obsidian Fieldlands","Crimson Mirelands","Cobalt Coastlands","Coronet Highlands","Alabaster Icelands","Ancient Retreat","Space-Time Distortions"]},
+  legendsza:{name:"Legends: Z-A",gen:9,region:"Lumiose City",gyms:[
+    {leader:"TBA",type:"Normal",city:"Lumiose City",badge:"—",lvCap:0,pokemon:["Dados pendentes"],tips:"Mega Evoluções confirmadas."}
+  ],routes:["Lumiose City — dados pendentes"]}
+};
+
+function rGames(){
+  const gKeys=Object.keys(GAMES_DATA);
+  const g=GAMES_DATA[gamesTab]||GAMES_DATA.frlg;
+  let h=`<div class="crd"><div class="crd-t">Guia de Jogos<span style="font-size:9px;color:var(--tx3);font-weight:400">${g.name}</span></div>
+  <div style="display:flex;gap:3px;margin-bottom:10px;flex-wrap:wrap">${gKeys.map(k=>`<button class="${gamesTab===k?'btn':'btn2'}" onclick="gamesTab='${k}';R()" style="font-size:8px;padding:2px 6px">${GAMES_DATA[k].name}</button>`).join("")}</div>
+
+  <div class="crd" style="border-color:var(--acc)33"><div style="font-size:12px;font-weight:700;color:var(--acc);margin-bottom:4px">Região: ${g.region} · Gen ${g.gen}</div></div>
+
+  <div class="crd"><div class="crd-t">Ginásios, Elite 4 & Campeão</div>
+  <div style="overflow-x:auto;max-height:500px;overflow-y:auto"><table><thead><tr><th style="cursor:default">#</th><th style="cursor:default">Líder</th><th style="cursor:default">Tipo</th><th style="cursor:default">Cidade</th><th style="cursor:default">Lv Cap</th><th style="cursor:default">Time</th><th style="cursor:default">Dicas</th></tr></thead><tbody>
+  ${g.gyms.map((gym,i)=>{const isE4=gym.city.includes("E4")||gym.city.includes("Elite");const isChamp=gym.city.includes("Champion")||gym.city.includes("Top");const rowColor=isChamp?'border-left:3px solid var(--gold)':isE4?'border-left:3px solid var(--blu)':'';return`<tr style="${i%2?'background:var(--bg2);':''}${rowColor}">
+    <td style="font-weight:700;color:${isChamp?'var(--gold)':isE4?'var(--blu)':'var(--acc)'}">${isChamp?'★':isE4?'E4':i+1}</td>
+    <td style="font-weight:600;font-size:10px">${gym.leader}</td>
+    <td>${gym.type.split("/").map(t=>tp(t.toLowerCase().trim(),true)).join(" ")}</td>
+    <td style="color:var(--tx2);font-size:9px">${gym.city}</td>
+    <td class="mono" style="text-align:center;font-weight:700;color:${isChamp?'var(--gold)':isE4?'var(--blu)':'var(--gold)'}">${gym.lvCap}</td>
+    <td style="font-size:8px;color:var(--tx2);max-width:180px">${gym.pokemon.join(", ")}</td>
+    <td style="font-size:8px;color:var(--grn);max-width:150px">${gym.tips}</td>
+  </tr>`}).join("")}
+  </tbody></table></div></div>
+
+  <div class="crd"><div class="crd-t">Rotas & Locais (${g.routes.length})</div>
+  <div style="display:flex;flex-wrap:wrap;gap:3px">${g.routes.map(r=>`<span style="background:var(--bg2);padding:2px 8px;border-radius:3px;font-size:9px;color:var(--tx2);border:1px solid var(--brd)">${r}</span>`).join("")}</div></div>
+  </div>`;return h;
+}
+
+// ─── NUZLOCKE TRACKER ──────────────────────────────────────
+let nuzGame="frlg";let nuzNotes={};let nuzCemetery={};
+function rNuzlocke(){
+  const g=GAMES_DATA[nuzGame];
+  if(!nuzNotes[nuzGame])nuzNotes[nuzGame]={};
+  if(!nuzCemetery[nuzGame])nuzCemetery[nuzGame]=[];
+  const notes=nuzNotes[nuzGame];const cem=nuzCemetery[nuzGame];
+  let h=`<div class="crd"><div class="crd-t">Nuzlocke Tracker<span style="font-size:9px;color:var(--tx3);font-weight:400">💀 Anote seus encontros</span></div>
+  <div style="display:flex;gap:3px;margin-bottom:10px;flex-wrap:wrap">${Object.keys(GAMES_DATA).map(k=>`<button class="${nuzGame===k?'btn':'btn2'}" onclick="nuzGame='${k}';R()" style="font-size:8px;padding:2px 6px">${GAMES_DATA[k].name}</button>`).join("")}</div>
+
+  <div class="crd" style="border-color:#ef444433"><div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">Regras do Nuzlocke</div>
+  <div style="font-size:9px;color:var(--tx2);line-height:1.5">
+  1. Só captura o <b>primeiro</b> de cada rota. 2. Desmaiou = <b>morto</b>. 3. <b>Apelide</b> todos. 4. <i>Opcional:</i> Set mode, sem itens, level cap.</div></div>
+
+  <div class="crd"><div class="crd-t">Encontros — ${g?.name||nuzGame}</div>`;
+  if(g){h+=`<div style="max-height:350px;overflow-y:auto">`;
+    g.routes.forEach(route=>{const safe=route.replace(/'/g,"\\'");const val=notes[route]||"";
+      h+=`<div style="display:flex;gap:4px;align-items:center;margin-bottom:3px;padding:3px 5px;border-radius:3px;background:var(--bg2);border:1px solid var(--brd)">
+        <span style="font-size:9px;color:var(--tx2);min-width:130px;font-weight:600">${route}</span>
+        <input class="inp" value="${val}" onchange="nuzNotes['${nuzGame}']['${safe}']=this.value" placeholder="Pokémon / apelido" style="flex:1;font-family:Outfit;font-size:9px">
+        <button class="btn2" onclick="if(nuzNotes['${nuzGame}']['${safe}']){nuzCemetery['${nuzGame}'].push('${safe}: '+nuzNotes['${nuzGame}']['${safe}']);R()}" style="font-size:7px;padding:1px 4px;color:var(--red)">💀</button>
+      </div>`});
+    h+=`</div>`}h+=`</div>`;
+  if(cem.length){h+=`<div class="crd" style="border-color:#ef444433"><div class="crd-t" style="color:var(--red)">💀 Cemitério (${cem.length})</div>
+    <div style="font-size:9px;color:var(--tx2);line-height:1.5">${cem.map(c=>`<div style="padding:1px 0;border-bottom:1px solid var(--brd)">${c}</div>`).join("")}</div>
+    <button class="btn2" onclick="nuzCemetery['${nuzGame}']=[];R()" style="margin-top:3px;font-size:8px;color:var(--red)">Limpar</button></div>`}
+  h+=`</div>`;return h;
+}
+
+// ─── SHINY HUNTING ─────────────────────────────────────────
+let shinyGame="sv";let shinyNotes={};let shinyStreak=0;
+const SHINY_METHODS={
+  frlg:{name:"FRLG",odds:"1/8192",methods:["Random Encounter — 1/8192. Paciência.","Soft Reset — Lendários/starters. Salve e SR."]},
+  hgss:{name:"HGSS",odds:"1/8192",methods:["Masuda Method — ~1/1638 com pais de idiomas diferentes.","Pokéradar — Encadeie na grama para +odds.","Soft Reset — Lendários.","Red Gyarados — Lake of Rage, garantido."]},
+  emerald:{name:"Emerald",odds:"1/8192",methods:["⚠ RNG de Emerald é QUEBRADO. Seed fixa.","Soft Reset funciona mas com limitação.","Run Away method — corra de encontros para avançar seed."]},
+  dppt:{name:"DP/Platinum",odds:"1/8192",methods:["Pokéradar — Melhor método. Chain de 40 = ~1/200!","Masuda Method — ~1/1638.","Soft Reset — Starters e lendários."]},
+  bdsp:{name:"BDSP",odds:"1/4096",methods:["Pokéradar — Funciona como nos originais. Chain 40 = ~1/99!","Masuda Method — ~1/683 com Shiny Charm.","Diglett Underground — Sparkle no mapa."]},
+  bw:{name:"BW",odds:"1/8192",methods:["Masuda Method — ~1/1638.","Soft Reset.","Shiny Charm NÃO existe em BW."]},
+  b2w2:{name:"B2W2",odds:"1/8192",methods:["Masuda Method — ~1/1638.","Shiny Charm — Completar Dex Nacional. ~1/2731.","Soft Reset."]},
+  b2w2:{name:"B2W2",odds:"1/8192",methods:["Masuda Method — ~1/1638.","Shiny Charm — Completar Dex Nacional. ~1/2731.","Soft Reset."]},
+  xy:{name:"XY",odds:"1/4096",methods:["Masuda Method — ~1/683 com Shiny Charm.","Chain Fishing — Encadeie sem falhar! Fácil.","Friend Safari — ~1/512 chance base!","Horde Encounters — 5× odds por encounter.","Pokéradar — Chain 40 = ótimas odds."]},
+  oras:{name:"ORAS",odds:"1/4096",methods:["DexNav Chain — Consecutivo melhora odds.","Chain Fishing — Até ~1/100.","Masuda Method — ~1/683 com Charm.","Horde Encounters — 5×.","Mirage Spots — SR lendários."]},
+  usum:{name:"USUM",odds:"1/4096",methods:["Ultra Wormhole — Viaje longe: até 36% SHINY!","SOS Chain — 31+ = ~1/1024 com Charm.","Masuda Method — ~1/683.","Melhor jogo para shiny de lendários."]},
+  letsgo:{name:"Let's Go",odds:"1/4096",methods:["Catch Combo 31+ = ~1/315 com Lure+Charm!","Shinies VISÍVEIS no overworld!","Lure — Stack com combo.","Shiny Charm — Complete Kanto Dex."]},
+  pla:{name:"Legends: Arceus",odds:"1/4096",methods:["Mass Outbreak — ~1/158 com Research+Charm!","Shinies VISÍVEIS e fazem BARULHO.","Research Level 10 — +odds por espécie.","Massive Mass Outbreak — Multi-spawn."]},
+  legendsza:{name:"Legends: Z-A",odds:"TBD",methods:["Dados pendentes — jogo em desenvolvimento."]},
+  sm:{name:"Sun/Moon",odds:"1/4096",methods:["Masuda Method — ~1/683 com Shiny Charm.","SOS Chains — 31+ chain = ~1/1024.","Soft Reset — Lendários e starters."]},
+  swsh:{name:"Sword/Shield",odds:"1/4096",methods:["Masuda Method — ~1/683 com Shiny Charm.","KO Method — Derrote 500+ do mesmo = ~1/512.","Max Raids — Chance de shiny em dens.","Shiny Charm — Complete Galar Dex."]},
+  sv:{name:"Scarlet/Violet",odds:"1/4096",methods:["Masuda Method — ~1/683 com Shiny Charm.","Mass Outbreaks — 30+ KOs = até ~1/1024.","Sandwich Sparkling Power Lv.3 — +odds para tipo específico.","Shiny Charm — Complete a Dex. Sempre ativo.","COMBO: Outbreaks + Charm + Sparkling = ~1/512!"]}
+};
+
+function rShiny(){
+  const allMethods=Object.keys(SHINY_METHODS);
+  const methods=SHINY_METHODS[shinyGame]||SHINY_METHODS.sv;
+  let h=`<div class="crd"><div class="crd-t">Shiny Hunting ✨</div>
+  <div style="display:flex;gap:3px;margin-bottom:10px;flex-wrap:wrap">${allMethods.map(k=>`<button class="${shinyGame===k?'btn':'btn2'}" onclick="shinyGame='${k}';R()" style="font-size:8px;padding:2px 6px">${SHINY_METHODS[k].name}</button>`).join("")}</div>
+
+  <div class="crd" style="border-color:var(--gold)33"><div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:3px">${methods.name} — Odds: ${methods.odds}</div>
+  <div style="font-size:9px;color:var(--tx2);line-height:1.7">${methods.methods.map(m=>`<div style="padding:2px 0;border-bottom:1px solid var(--brd)">${m}</div>`).join("")}</div></div>
+
+  <div class="crd"><div class="crd-t">Contador de Encontros</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+    <span class="mono" style="font-size:26px;font-weight:700;color:var(--gold)">${shinyStreak}</span>
+    <button class="btn" onclick="shinyStreak++;R()" style="font-size:13px;padding:5px 14px">+1</button>
+    <button class="btn2" onclick="shinyStreak+=10;R()">+10</button>
+    <button class="btn2" onclick="shinyStreak+=100;R()">+100</button>
+    <button class="btn2" onclick="shinyStreak=0;R()" style="color:var(--red)">Reset</button>
+  </div>
+  <div style="font-size:9px;color:var(--tx2)">Prob. acumulada (1/4096): <span class="mono" style="color:var(--grn)">${(100*(1-Math.pow(4095/4096,shinyStreak||1))).toFixed(2)}%</span> de shiny em ${shinyStreak} encontros</div></div>
+
+  <div class="crd"><div class="crd-t">Notas do Hunt</div>
+  <textarea style="width:100%;min-height:60px;padding:5px;background:var(--bg);border:1px solid var(--brd);border-radius:3px;color:var(--txt);font-family:'JetBrains Mono';font-size:9px;resize:vertical;outline:none" placeholder="Alvo, método, progresso..." oninput="shinyNotes[shinyGame]=this.value">${shinyNotes[shinyGame]||''}</textarea></div></div>`;return h;
+}
+function rMoves(){
+  const tabs=[{k:"levelup",l:"Level-Up",c:mGrp.levelup?.length||0},{k:"tm",l:"TM/TR",c:mGrp.tm?.length||0},{k:"egg",l:"Egg Moves",c:mGrp.egg?.length||0},{k:"tutor",l:"Tutor",c:mGrp.tutor?.length||0}];
+  let mvs=(mGrp[aMT]||[]).map(m=>({...m,...(mDet[m.name]||{})}));
+  if(mSrch){const q=mSrch.toLowerCase();mvs=mvs.filter(m=>(m.ptName||m.name).toLowerCase().includes(q)||m.name.includes(q))}
+  if(mTF!=="all")mvs=mvs.filter(m=>m.type===mTF);if(mCF!=="all")mvs=mvs.filter(m=>m.category===mCF);
+  const avT=[...new Set((mGrp[aMT]||[]).map(m=>mDet[m.name]?.type).filter(Boolean))].sort();
+  let h=`<div class="crd"><div class="crd-t">Movimentos ${aMT==='egg'?'<span style="font-size:9px;color:var(--gold);margin-left:4px">★ Egg Moves</span>':''}</div>
+  <div class="stabs">${tabs.map(t=>`<button class="stab ${aMT===t.k?'on':''}" onclick="aMT='${t.k}';mSrch='';mTF='all';mCF='all';exM=null;R();lmt()">${t.l} (${t.c})</button>`).join("")}</div>
+  <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap"><input class="inp" placeholder="Buscar..." value="${mSrch}" oninput="mSrch=this.value;R()" style="width:120px;font-family:Outfit"><select class="sel" onchange="mTF=this.value;R()"><option value="all">Tipo</option>${avT.map(t=>`<option value="${t}" ${mTF===t?'selected':''}>${TP[t]}</option>`).join("")}</select><select class="sel" onchange="mCF=this.value;R()"><option value="all">Cat</option><option value="physical" ${mCF==='physical'?'selected':''}>Fís</option><option value="special" ${mCF==='special'?'selected':''}>Esp</option><option value="status" ${mCF==='status'?'selected':''}>Sta</option></select><span style="font-size:9px;color:var(--tx3);margin-left:auto">${mvs.length}</span></div>`;
+  if(mvs.length){h+=`<div style="overflow-x:auto"><table><thead><tr>${aMT==="levelup"?'<th>Lv</th>':''}<th>Golpe</th><th>Tipo</th><th>Cat</th><th>Pow</th><th>Acc</th><th>PP</th></tr></thead><tbody>`;
+  mvs.forEach((m,i)=>{const CI={physical:"💥",special:"✨",status:"◈"};const isE=exM===m.name;
+    h+=`<tr class="mr${i%2?' alt':''}" onclick="exM=exM==='${m.name}'?null:'${m.name}';R()">`;
+    if(aMT==="levelup")h+=`<td class="mono" style="color:var(--tx3);font-weight:700;width:28px">${m.level===0?'—':m.level||'?'}</td>`;
+    h+=`<td style="font-weight:600;text-transform:capitalize">${m.ptName||m.name.replace(/-/g," ")}</td>`;
+    h+=`<td>${m.type?tp(m.type,true):'...'}</td>`;
+    h+=`<td style="text-align:center;font-size:12px">${CI[m.category]||'...'}</td>`;
+    h+=`<td class="mono" style="text-align:center;color:${m.power?'var(--txt)':'var(--tx3)'};font-weight:700">${m.power||'—'}</td>`;
+    h+=`<td class="mono" style="text-align:center;color:${m.accuracy?'var(--txt)':'var(--tx3)'}">${m.accuracy?m.accuracy+'%':'—'}</td>`;
+    h+=`<td class="mono" style="text-align:center;color:var(--tx2)">${m.pp||'?'}</td></tr>`;
+    if(isE&&m.flavor)h+=`<tr style="background:var(--bg)"><td colspan="${aMT==='levelup'?7:6}" style="padding:5px 8px;font-size:9px;color:var(--tx2);line-height:1.4">${m.flavor}</td></tr>`;});
+  h+=`</tbody></table></div>`}else h+=`<div style="text-align:center;padding:14px;color:var(--tx3);font-size:11px">Nenhum golpe.</div>`;
+  h+=`</div>`;return h;
+}
+async function lmt(){const m=mGrp[aMT]||[];const tf=m.filter(x=>!mDet[x.name]);if(!tf.length)return;for(let i=0;i<tf.length;i+=6){const b=tf.slice(i,i+6);const rs=await Promise.allSettled(b.map(x=>fm(x.url)));rs.forEach((r,j)=>{if(r.status==="fulfilled"){const d=r.value;mDet[b[j].name]={ptName:gmn(d),type:d.type.name,power:d.power,accuracy:d.accuracy,pp:d.pp,category:d.damage_class?.name||"status",flavor:gmf(d),priority:d.priority,effectChance:d.effect_chance}}});R()}}
+
+// ─── GLOBALS ───────────────────────────────────────────────
+window.setView=v=>{view=v;R()};window.loadPkm=loadPkm;window.addToTeam=addToTeam;window.importTeam=importTeam;
+window.sTyp=sTyp;window.loadEG=loadEG;window.loadAb=loadAb;window.sIt=sIt;
+function rTeam(){
+  const t=teams[activeTeam];
+  let h=`<div class="crd"><div class="crd-t">Team Builder<span style="font-size:9px;color:var(--tx3);font-weight:400">20 slots · Importação Showdown</span></div>
+  <div style="display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap">${teams.map((_,i)=>`<button class="${i===activeTeam?'btn':'btn2'}" onclick="activeTeam=${i};R()" style="font-size:9px;padding:2px 8px">T${i+1}</button>`).join("")}</div>
+  <div class="g3">${t.slots.map((s,i)=>{if(s)return`<div class="team-slot filled"><button style="position:absolute;top:2px;right:4px;background:none;border:none;color:var(--tx3);cursor:pointer;font-size:12px" onclick="teams[activeTeam].slots[${i}]=null;R()">✕</button><div style="display:flex;align-items:center;gap:4px"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${s.id}.png" style="width:36px;height:36px;image-rendering:pixelated" onerror="this.style.display='none'"><div><div style="font-weight:600;font-size:11px;text-transform:capitalize">${s.name.replace(/-/g," ")}</div><div style="display:flex;gap:2px;margin-top:1px">${(s.types||[]).map(x=>tp(x,true)).join("")}</div></div></div></div>`;
+    return`<div class="team-slot" onclick="if(cP)addToTeam(${i})"><div style="text-align:center;padding:16px;color:var(--tx3);font-size:10px">Slot ${i+1}</div></div>`}).join("")}</div>`;
+  // Coverage
+  const filled=t.slots.filter(Boolean);
+  if(filled.length){const wk={},rs={},im={};AT.forEach(atk=>{filled.forEach(s=>{let m=1;(s.types||[]).forEach(d=>{m*=EF[atk][d]});if(m>=2)wk[atk]=(wk[atk]||0)+1;else if(m===0)im[atk]=(im[atk]||0)+1;else if(m<1)rs[atk]=(rs[atk]||0)+1})});
+    h+=`<div class="crd" style="margin-top:8px"><div style="font-size:10px;font-weight:700;margin-bottom:4px">Análise (${filled.length} Pokémon)</div>
+    <div class="g2c"><div><div style="font-size:9px;color:var(--red);font-weight:700;margin-bottom:3px">FRAQUEZAS</div><div style="display:flex;gap:2px;flex-wrap:wrap">${Object.entries(wk).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<span style="position:relative">${tp(t,true)}<span style="position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:6px;font-weight:700;width:10px;height:10px;border-radius:50%;display:flex;align-items:center;justify-content:center">${c}</span></span>`).join("")}</div></div>
+    <div><div style="font-size:9px;color:var(--grn);font-weight:700;margin-bottom:3px">RESISTÊNCIAS</div><div style="display:flex;gap:2px;flex-wrap:wrap">${Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<span style="position:relative">${tp(t,true)}<span style="position:absolute;top:-3px;right:-3px;background:var(--grn);color:#000;font-size:6px;font-weight:700;width:10px;height:10px;border-radius:50%;display:flex;align-items:center;justify-content:center">${c}</span></span>`).join("")}</div></div></div></div>`}
+  // Import
+  h+=`<div class="crd" style="margin-top:8px"><div style="font-size:10px;font-weight:700;margin-bottom:4px">Importar (Showdown)</div><textarea style="width:100%;min-height:60px;padding:6px;background:var(--bg);border:1px solid var(--brd);border-radius:4px;color:var(--txt);font-family:'JetBrains Mono';font-size:10px;resize:vertical;outline:none" placeholder="Cole o time do Showdown aqui..." oninput="teamImport=this.value">${teamImport}</textarea><button class="btn" onclick="importTeam()" style="margin-top:4px">Importar</button></div></div>`;
+  return h;
+}
+function addToTeam(slot){if(!cP)return;teams[activeTeam].slots[slot]={name:cP.name,id:cP.id,types:cP.types.map(t=>t.type.name)};R()}
+function importTeam(){if(!teamImport.trim())return;const blocks=teamImport.split(/\n\n+/).filter(Boolean);blocks.forEach((b,i)=>{if(i>=6)return;const name=b.split("\n")[0].split("@")[0].trim().split("(");let sp=name.length>1?name[1].replace(")","").trim():name[0].trim();sp=sp.toLowerCase().replace(/ /g,"-");const match=allP.find(p=>p.name===sp||p.name.startsWith(sp));if(match){teams[activeTeam].slots[i]={name:match.name,id:match.id,types:[]};fj("https://pokeapi.co/api/v2/pokemon/"+match.name).then(d=>{teams[activeTeam].slots[i].types=d.types.map(t=>t.type.name);R()}).catch(()=>{})}});R()}
+
+// ─── TYPING ────────────────────────────────────────────────
+function rTyping(){const sel=[tt1];if(tt2&&tt2!==tt1)sel.push(tt2);
+  let h=`<div class="crd"><div class="crd-t">Gerador de Tipagem</div>
+  <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+    <select class="sel" onchange="tt1=this.value;ttR=null;R()">${AT.map(t=>`<option value="${t}" ${tt1===t?'selected':''}>${TP[t]}</option>`).join("")}</select>
+    <select class="sel" onchange="tt2=this.value;ttR=null;R()"><option value="">—</option>${AT.map(t=>`<option value="${t}" ${tt2===t?'selected':''}>${TP[t]}</option>`).join("")}</select>
+    ${tp(tt1)}${tt2?tp(tt2):''}<button class="btn" onclick="sTyp()">Buscar</button></div>
+  <div class="g2c"><div class="crd" style="margin:0"><div style="font-size:9px;font-weight:700;color:var(--txt);margin-bottom:3px;letter-spacing:1px">DEFENSIVO</div>${rDef(sel)}</div>
+  <div class="crd" style="margin:0"><div style="font-size:9px;font-weight:700;color:var(--txt);margin-bottom:3px;letter-spacing:1px">OFENSIVO</div>${(()=>{const g={"2×":[],"0.5×":[],"0×":[]};AT.forEach(d=>{let best=0;sel.forEach(a=>{if(EF[a][d]>best)best=EF[a][d]});if(best>=2)g["2×"].push(d);else if(best===0)g["0×"].push(d);else if(best<1)g["0.5×"].push(d)});const cl={"2×":"#ff8844","0.5×":"#44bb44","0×":"#6666cc"};let r="";for(const[l,ls]of Object.entries(g)){if(!ls.length)continue;r+=`<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px;flex-wrap:wrap"><span style="font-size:10px;font-weight:700;color:${cl[l]};width:30px;text-align:right">${l}</span><div style="display:flex;gap:2px;flex-wrap:wrap">${ls.map(t=>tp(t,true)).join("")}</div></div>`}return r})()}</div></div>
+  ${ttL?'<div style="text-align:center;padding:8px"><div class="spin" style="width:18px;height:18px"></div></div>':''}
+  ${ttR?`<div style="margin-top:8px;font-size:10px;color:var(--tx2)">${ttR.length} Pokémon</div><div style="display:flex;flex-wrap:wrap;gap:2px;max-height:180px;overflow-y:auto;margin-top:3px">${ttR.map(p=>`<div onclick="loadPkm('${p.name}')" style="cursor:pointer;display:flex;align-items:center;gap:2px;padding:1px 5px;border-radius:3px;font-size:9px;background:var(--bg2);border:1px solid var(--brd);text-transform:capitalize" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='var(--bg2)'"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png" style="width:20px;height:20px;image-rendering:pixelated" onerror="this.style.display='none'">${p.name.replace(/-/g," ")}</div>`).join("")}</div>`:''}</div>`;return h}
+async function sTyp(){const k=tt1+(tt2?"-"+tt2:"");if(ttC[k]){ttR=ttC[k];R();return}ttL=true;ttR=null;R();try{const d=await fj("https://pokeapi.co/api/v2/type/"+tt1);let p=d.pokemon.map(x=>({name:x.pokemon.name,id:Number(x.pokemon.url.split("/").filter(Boolean).pop())}));if(tt2&&tt2!==tt1){const d2=await fj("https://pokeapi.co/api/v2/type/"+tt2);const s2=new Set(d2.pokemon.map(x=>x.pokemon.name));p=p.filter(x=>s2.has(x.name))}p=p.filter(x=>x.id<=10300).sort((a,b)=>a.id-b.id);ttC[k]=p;ttR=p}catch{ttR=[]}ttL=false;R()}
+
+// ─── EGG GROUPS ────────────────────────────────────────────
+function rEggGrp(){
+  let h=`<div class="crd"><div class="crd-t">Egg Groups</div>
+  <div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap"><select class="sel" onchange="egGrp=this.value"><option value="">Selecionar...</option>${EGG_G.map(g=>`<option value="${g}" ${egGrp===g?'selected':''}>${EGG_PT[g]||g}</option>`).join("")}</select><button class="btn" onclick="loadEG()">Buscar</button></div>
+  ${egLoad?'<div style="text-align:center;padding:8px"><div class="spin" style="width:18px;height:18px"></div></div>':''}
+  ${egRes?`<div style="font-size:10px;color:var(--tx2);margin-bottom:4px">${EGG_PT[egGrp]||egGrp}: ${egRes.length} Pokémon</div><div style="display:flex;flex-wrap:wrap;gap:2px;max-height:300px;overflow-y:auto">${egRes.map(p=>{const id=Number(p.url.split("/").filter(Boolean).pop());return`<div onclick="loadPkm(${id})" style="cursor:pointer;display:flex;align-items:center;gap:2px;padding:2px 6px;border-radius:3px;font-size:9px;background:var(--bg2);border:1px solid var(--brd);text-transform:capitalize" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='var(--bg2)'"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png" style="width:22px;height:22px;image-rendering:pixelated" onerror="this.style.display='none'">${p.name.replace(/-/g," ")}</div>`}).join("")}</div>`:''}</div>`;return h}
+async function loadEG(){if(!egGrp)return;if(egCache[egGrp]){egRes=egCache[egGrp];R();return}egLoad=true;egRes=null;R();try{const d=await fj("https://pokeapi.co/api/v2/egg-group/"+egGrp);const sp=d.pokemon_species||[];sp.sort((a,b)=>Number(a.url.split("/").filter(Boolean).pop())-Number(b.url.split("/").filter(Boolean).pop()));egCache[egGrp]=sp;egRes=sp}catch{egRes=[]}egLoad=false;R()}
+
+// ─── ABILITIES ─────────────────────────────────────────────
+function rAbilities(){
+  let h=`<div class="crd"><div class="crd-t">Busca de Habilidades</div>
+  <div style="display:flex;gap:5px;margin-bottom:8px"><input class="inp" placeholder="Nome da ability (ex: intimidate)" value="${abSearch}" oninput="abSearch=this.value" style="flex:1;font-family:Outfit"><button class="btn" onclick="loadAb()">Buscar</button></div>
+  ${abLoad?'<div style="text-align:center;padding:8px"><div class="spin" style="width:18px;height:18px"></div></div>':''}
+  ${abRes?`<div class="crd" style="margin-top:4px"><div style="font-size:12px;font-weight:700;color:var(--txt);text-transform:capitalize;margin-bottom:2px">${abRes.ptName||abRes.name}</div><div style="font-size:10px;color:var(--tx2);margin-bottom:6px;line-height:1.4">${abRes.effect}</div><div style="font-size:9px;color:var(--tx3);margin-bottom:4px">${abRes.pokemon.length} Pokémon com esta habilidade</div><div style="display:flex;flex-wrap:wrap;gap:2px;max-height:250px;overflow-y:auto">${abRes.pokemon.map(p=>`<div onclick="loadPkm('${p.name}')" style="cursor:pointer;display:flex;align-items:center;gap:2px;padding:2px 6px;border-radius:3px;font-size:9px;background:var(--bg2);border:1px solid var(--brd);text-transform:capitalize" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='var(--bg2)'"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png" style="width:22px;height:22px;image-rendering:pixelated" onerror="this.style.display='none'">${p.name.replace(/-/g," ")}${p.hidden?' <span style="color:#5533aa;font-size:7px">HA</span>':''}</div>`).join("")}</div></div>`:''}</div>`;return h}
+async function loadAb(){if(!abSearch.trim())return;const q=abSearch.toLowerCase().trim().replace(/ /g,"-");if(abCache[q]){abRes=abCache[q];R();return}abLoad=true;abRes=null;R();try{const d=await fj("https://pokeapi.co/api/v2/ability/"+q);const pt=(d.names?.find(n=>n.language.name==="pt-br")||d.names?.find(n=>n.language.name==="pt"))?.name;const ef=d.effect_entries?.find(e=>e.language.name==="en");const pkm=d.pokemon.map(p=>({name:p.pokemon.name,id:Number(p.pokemon.url.split("/").filter(Boolean).pop()),hidden:p.is_hidden})).filter(p=>p.id<=10300).sort((a,b)=>a.id-b.id);abRes={name:d.name,ptName:pt,effect:ef?ef.effect:"",pokemon:pkm};abCache[q]=abRes}catch{abRes={name:q,ptName:null,effect:"Habilidade não encontrada.",pokemon:[]}}abLoad=false;R()}
+
+// ─── ITEMS ─────────────────────────────────────────────────
+function rItemsView(){
+  let h=`<div class="crd"><div class="crd-t">Catálogo de Itens</div>
+  <div style="display:flex;gap:5px;margin-bottom:8px"><input class="inp" placeholder="Buscar item..." value="${itSrch}" oninput="itSrch=this.value" style="flex:1;font-family:Outfit"><button class="btn" onclick="sIt()">Buscar</button></div>
+  ${itLoad?'<div style="text-align:center;padding:8px"><div class="spin" style="width:18px;height:18px"></div></div>':''}
+  ${itRes.map(it=>{const isE=itDet===it.name;return`<div onclick="itDet=itDet==='${it.name}'?null:'${it.name}';R()" style="cursor:pointer;padding:6px 8px;border-radius:4px;background:${isE?'var(--bg3)':'var(--bg2)'};border:1px solid var(--brd);margin-bottom:3px">
+    <div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;font-weight:600;text-transform:capitalize">${it.ptName||it.name.replace(/-/g," ")}</span>${it.cat?`<span style="font-size:7px;background:var(--bg);color:var(--tx3);padding:0 4px;border-radius:2px">${it.cat}</span>`:''}</div>
+    ${isE?`<div style="margin-top:3px;font-size:10px;color:var(--tx2);line-height:1.4">${it.eff||'—'}</div>`:''}</div>`}).join("")}
+  <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:2px">${["leftovers","choice-band","choice-specs","choice-scarf","life-orb","focus-sash","rocky-helmet","assault-vest","heavy-duty-boots","eviolite","sitrus-berry","lum-berry","toxic-orb","flame-orb","black-sludge","air-balloon","weakness-policy","light-clay","expert-belt","power-herb","white-herb","mental-herb","red-card","eject-button","shed-shell","scope-lens","razor-claw","kings-rock","wide-lens","zoom-lens","bright-powder","quick-claw","focus-band","destiny-knot","everstone","lucky-egg","exp-share","amulet-coin","smoke-ball","cleanse-tag","soothe-bell","macho-brace","power-bracer","power-belt","power-lens","power-band","power-anklet","power-weight"].map(i=>`<button class="btn2" onclick="itSrch='${i}';sIt()" style="font-size:8px;padding:1px 5px;text-transform:capitalize">${i.replace(/-/g," ")}</button>`).join("")}</div></div>`;return h}
+async function sIt(){if(!itSrch.trim())return;itLoad=true;itRes=[];itDet=null;R();const q=itSrch.toLowerCase().trim().replace(/ /g,"-");
+try{const d=await fj("https://pokeapi.co/api/v2/item/"+q);const pt=(d.names?.find(n=>n.language.name==="pt-br")||d.names?.find(n=>n.language.name==="pt"))?.name;const ef=d.effect_entries?.find(e=>e.language.name==="en");itRes=[{name:d.name,ptName:pt,cat:d.category?.name?.replace(/-/g," ")||"",eff:ef?ef.short_effect:""}]}
+catch{try{if(!allItems.length){const d=await fj("https://pokeapi.co/api/v2/item?limit=2100");allItems=d.results}const ms=allItems.filter(i=>i.name.includes(q)).slice(0,15);const ds=await Promise.allSettled(ms.map(i=>fj(i.url)));itRes=ds.filter(r=>r.status==="fulfilled").map(r=>{const d=r.value;const pt=(d.names?.find(n=>n.language.name==="pt-br")||d.names?.find(n=>n.language.name==="pt"))?.name;const ef=d.effect_entries?.find(e=>e.language.name==="en");return{name:d.name,ptName:pt,cat:d.category?.name?.replace(/-/g," ")||"",eff:ef?ef.short_effect:""}})}catch{itRes=[]}}itLoad=false;R()}
+
+// ─── SET EDITOR ────────────────────────────────────────────
+function rSet(){
+  let h=`<div class="crd"><div class="crd-t">Set Editor<span style="font-size:9px;color:var(--tx3);font-weight:400">Formato Showdown</span></div>
+  ${!cP?'<div style="color:var(--tx3);font-size:11px;padding:10px">Busque um Pokémon primeiro para editar um set.</div>':`
+  <div class="g2c"><div>
+    <div style="margin-bottom:6px"><span style="font-size:8px;color:var(--tx3);letter-spacing:1px">POKÉMON</span><div style="font-size:13px;font-weight:700;text-transform:capitalize">${cP.name.replace(/-/g," ")}</div></div>
+    <div style="margin-bottom:4px"><span style="font-size:8px;color:var(--tx3);letter-spacing:1px">ITEM</span><input class="inp" value="${setE.item}" onchange="setE.item=this.value;R()" placeholder="Life Orb" style="width:100%;font-family:Outfit"></div>
+    <div style="margin-bottom:4px"><span style="font-size:8px;color:var(--tx3);letter-spacing:1px">ABILITY</span><select class="sel" style="width:100%" onchange="setE.ability=this.value;R()">${cAb.map(a=>`<option value="${a.orig}" ${setE.ability===a.orig?'selected':''}>${a.pt.replace(/-/g," ")}${a.hid?' (HA)':''}</option>`).join("")}</select></div>
+    <div style="margin-bottom:4px"><span style="font-size:8px;color:var(--tx3);letter-spacing:1px">NATURE</span><select class="sel" style="width:100%" onchange="setE.nature=this.value;R()">${NATS.map(n=>`<option value="${n.n}" ${setE.nature===n.n?'selected':''}>${n.n}${n.u?' +'+SN[n.u]:''}</option>`).join("")}</select></div>
+    <div style="margin-bottom:4px"><span style="font-size:8px;color:var(--tx3);letter-spacing:1px">TERA TYPE</span><select class="sel" style="width:100%" onchange="setE.tera=this.value;R()"><option value="">—</option>${AT.map(t=>`<option value="${t}" ${setE.tera===t?'selected':''}>${TP[t]}</option>`).join("")}</select></div>
+    <div><span style="font-size:8px;color:var(--tx3);letter-spacing:1px">MOVES</span>${[0,1,2,3].map(i=>`<input class="inp" value="${setE.moves[i]}" onchange="setE.moves[${i}]=this.value;R()" placeholder="Move ${i+1}" style="width:100%;margin-bottom:2px;font-family:Outfit">`).join("")}</div>
+  </div><div>
+    <span style="font-size:8px;color:var(--tx3);letter-spacing:1px">EVs</span>
+    ${SK.map(k=>`<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px"><span style="width:50px;font-size:9px;color:var(--tx2);text-align:right">${SN[k]}</span><input type="range" class="sl" min="0" max="252" step="4" value="${setE.evs[k]}" oninput="setE.evs['${k}']=+this.value;R()"><span class="mono" style="width:24px;font-size:10px;font-weight:700">${setE.evs[k]}</span></div>`).join("")}
+    <div style="font-size:9px;color:var(--tx3);margin:2px 0">Total: <span class="mono" style="color:${SK.reduce((a,k)=>a+setE.evs[k],0)>510?'var(--red)':'var(--grn)'}">${SK.reduce((a,k)=>a+setE.evs[k],0)}/510</span></div>
+    <span style="font-size:8px;color:var(--tx3);letter-spacing:1px;display:block;margin-top:6px">IVs</span>
+    ${SK.map(k=>`<div style="display:flex;align-items:center;gap:4px;margin-bottom:2px"><span style="width:50px;font-size:9px;color:var(--tx2);text-align:right">${SN[k]}</span><input class="inp" type="number" min="0" max="31" value="${setE.ivs[k]}" onchange="setE.ivs['${k}']=+this.value;R()" style="width:38px"></div>`).join("")}
+  </div></div>
+  <div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--brd)"><div style="font-size:9px;font-weight:700;margin-bottom:4px">Exportar (Showdown)</div>
+  <pre style="background:var(--bg);padding:8px;border-radius:4px;font-family:'JetBrains Mono';font-size:10px;color:var(--tx2);overflow-x:auto;white-space:pre-wrap;border:1px solid var(--brd)">${(()=>{const nm=cP.name.replace(/-/g," ");const it=setE.item?` @ ${setE.item}`:'';const ab=setE.ability?'Ability: '+setE.ability:'';const tr=setE.tera?'Tera Type: '+(TP[setE.tera]||setE.tera):'';const ev=SK.filter(k=>setE.evs[k]>0).map(k=>setE.evs[k]+' '+SN[k]).join(' / ');const iv=SK.filter(k=>setE.ivs[k]<31).map(k=>setE.ivs[k]+' '+SN[k]).join(' / ');const mv=setE.moves.filter(Boolean).map(m=>'- '+m).join('\\n');return(nm+it+'\\n'+ab+'\\n'+(tr?tr+'\\n':'')+'EVs: '+(ev||'None')+'\\n'+setE.nature+' Nature\\n'+(iv?'IVs: '+iv+'\\n':'')+mv).trim()})()}</pre>
+  <button class="btn2" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent)" style="margin-top:3px">Copiar</button></div>`}</div>`;return h}
+
+// ─── FORMATS ───────────────────────────────────────────────
+function rFormats(){
+  return`<div class="crd"><div class="crd-t">Formatos Competitivos</div>
+  <div style="font-size:11px;color:var(--tx2);line-height:1.8">
+  <div class="crd" style="border-color:var(--acc)33;margin-top:8px"><div style="font-size:13px;font-weight:700;color:var(--acc);margin-bottom:4px">VGC (Video Game Championships)</div>
+  Formato oficial da The Pokémon Company. Batalhas em <b>Doubles (2v2)</b>. Time de 6, escolhe 4 para cada batalha. Regras mudam a cada temporada. Geralmente permite Pokémon regionais + lendários limitados. Tera Type é central na estratégia. Nível 50 automático. Timer de 7 minutos por jogador + 45s por turno.</div>
+
+  <div class="crd" style="border-color:var(--gold)33"><div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:4px">Smogon OU (OverUsed)</div>
+  Tier mais popular do Smogon. Singles 6v6. Nível 100. Species Clause (1 de cada), Sleep Clause, Evasion Clause. Pokémon banidos: Ubers (lendários muito fortes como Koraidon, Miraidon, Mewtwo). OHKO moves banidos. Baton Pass restrito.</div>
+
+  <div class="crd" style="border-color:var(--blu)33"><div style="font-size:13px;font-weight:700;color:var(--blu);margin-bottom:4px">Smogon Tiers</div>
+  <b>AG (Anything Goes)</b> — Sem banimentos, vale tudo.<br>
+  <b>Ubers</b> — Lendários e Pokémon banidos de OU.<br>
+  <b>OU</b> — Tier principal. Meta mais equilibrado.<br>
+  <b>UU (UnderUsed)</b> — Pokémon menos usados que OU.<br>
+  <b>RU (RarelyUsed)</b> — Menos populares que UU.<br>
+  <b>NU (NeverUsed)</b> — Pokémon pouco populares.<br>
+  <b>PU</b> — Tier mais baixo com Pokémon nicho.<br>
+  <b>LC (Little Cup)</b> — Apenas Pokémon não evoluídos, nível 5.<br>
+  <b>Monotype</b> — Time inteiro deve ter o mesmo tipo.<br>
+  <b>Doubles OU</b> — Versão Smogon do doubles.<br>
+  <b>National Dex</b> — Todas as gerações, mega evoluções e Z-moves permitidos.</div>
+
+  <div class="crd"><div style="font-size:13px;font-weight:700;color:var(--grn);margin-bottom:4px">Regras Comuns</div>
+  <b>Species Clause:</b> Não pode repetir espécie no time.<br>
+  <b>Sleep Clause:</b> Só pode adormecer 1 oponente por vez.<br>
+  <b>Evasion Clause:</b> Movimentos que aumentam evasão são banidos (Double Team, Minimize).<br>
+  <b>OHKO Clause:</b> Sheer Cold, Fissure, Horn Drill e Guillotine são banidos.<br>
+  <b>Endless Battle Clause:</b> Estratégias que causam loop infinito são banidas.</div>
+  </div></div>`}
+
+// ─── GLOBALS ───────────────────────────────────────────────
+window.setView=v=>{view=v;R()};window.loadPkm=loadPkm;window.addToTeam=addToTeam;window.importTeam=importTeam;
+window.sTyp=sTyp;window.loadEG=loadEG;window.loadAb=loadAb;window.sIt=sIt;
+</script>
